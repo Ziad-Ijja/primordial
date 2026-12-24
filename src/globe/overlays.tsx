@@ -1,8 +1,9 @@
 import { useFrame } from '@react-three/fiber'
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three/webgpu'
 import { eraById } from '../data/eras'
 import { useStore } from '../store'
+import { loadEarth } from './assets'
 import { toVector } from './geo'
 
 /** Decorative star field: the real Palaeozoic sky is unknown, so no constellation is implied. */
@@ -39,9 +40,13 @@ export function Stars() {
   return <primitive object={mesh} />
 }
 
+/** Just above the clouds, hence above all but the highest summits. */
+const GRID_RADIUS = 1.027
+
 function circle(lat: number) {
   const pts: THREE.Vector3[] = []
-  for (let i = 0; i < 180; i++) pts.push(toVector(i * 2, lat, 1.013), toVector(i * 2 + 2, lat, 1.013))
+  for (let i = 0; i < 180; i++)
+    pts.push(toVector(i * 2, lat, GRID_RADIUS), toVector(i * 2 + 2, lat, GRID_RADIUS))
   return pts
 }
 
@@ -51,7 +56,8 @@ export function Graticule() {
     const pts: THREE.Vector3[] = []
     for (const lat of [-60, -30, 30, 60]) pts.push(...circle(lat))
     for (let lon = 0; lon < 360; lon += 30)
-      for (let i = -80; i < 80; i += 2) pts.push(toVector(lon, i, 1.013), toVector(lon, i + 2, 1.013))
+      for (let i = -80; i < 80; i += 2)
+        pts.push(toVector(lon, i, GRID_RADIUS), toVector(lon, i + 2, GRID_RADIUS))
     return [
       new THREE.BufferGeometry().setFromPoints(pts),
       new THREE.BufferGeometry().setFromPoints(circle(0)),
@@ -71,6 +77,21 @@ export function Graticule() {
 
 const Z = new THREE.Vector3(0, 0, 1)
 
+/** Highest point of the model within about 100 km of each position, so that no marker sinks into a mountain. */
+function groundRadius(geometry: THREE.BufferGeometry, at: THREE.Vector3[]) {
+  const p = geometry.getAttribute('position').array
+  const out = at.map(() => 1)
+  for (let i = 0; i < p.length; i += 3) {
+    const [x, y, z] = [p[i] as number, p[i + 1] as number, p[i + 2] as number]
+    at.forEach((v, k) => {
+      if (x * v.x + y * v.y + z * v.z < 0.98) return
+      const r = Math.hypot(x, y, z)
+      if ((x * v.x + y * v.y + z * v.z) / r > 0.99987) out[k] = Math.max(out[k] as number, r)
+    })
+  }
+  return out
+}
+
 /** One disc per fossil locality of the selected genus, at its reconstructed position. */
 export function FossilSites() {
   const era = useStore((s) => s.era)
@@ -82,6 +103,26 @@ export function FossilSites() {
     () => (taxon && shown === era ? (eraById(era).data.fossils[taxon]?.sites ?? []) : []),
     [era, shown, taxon],
   )
+  const [ground, setGround] = useState<number[]>([])
+  useEffect(() => {
+    let stale = false
+    setGround([])
+    if (sites.length)
+      loadEarth(era).then(
+        (a) =>
+          stale ||
+          setGround(
+            groundRadius(
+              a.geometry,
+              sites.map((s) => toVector(s.lon, s.lat)),
+            ),
+          ),
+        () => {},
+      )
+    return () => {
+      stale = true
+    }
+  }, [era, sites])
   const o = useMemo(() => new THREE.Object3D(), [])
   const scale = useRef(0)
   useEffect(() => {
@@ -94,13 +135,13 @@ export function FossilSites() {
     for (const m of [ring.current, dot.current]) {
       if (!m) continue
       sites.forEach((s, i) => {
-        toVector(s.lon, s.lat, 1.017, o.position)
+        toVector(s.lon, s.lat, (ground[i] ?? 1) + 0.003, o.position)
         o.quaternion.setFromUnitVectors(Z, o.position.clone().normalize())
         o.scale.setScalar(zoom * scale.current * (0.8 + Math.min(Math.log10(s.n + 1), 1.6) * 0.5))
         o.updateMatrix()
         m.setMatrixAt(i, o.matrix)
       })
-      m.count = sites.length
+      m.count = ground.length === sites.length ? sites.length : 0
       m.instanceMatrix.needsUpdate = true
     }
   })

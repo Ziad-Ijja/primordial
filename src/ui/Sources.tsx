@@ -83,8 +83,13 @@ export function Sources() {
             </li>
             <li>Les couleurs des sols, de la végétation et de l’eau sont des choix de rendu.</li>
             <li>
-              Le détail fin des montagnes et la forme des nuages sont générés. Ils ne déplacent aucune côte ;
-              la densité des nuages suit la pluie simulée.
+              Le détail fin du relief (crêtes, vallées, petites baies) est généré. La grille d’origine,
+              arrondie à 40 m d’altitude, est lissée : une côte peut s’écarter d’environ une maille, soit 11
+              km.
+            </li>
+            <li>
+              Les nuages montrent une journée inventée, tirée d’une simulation simplifiée des vents. Seule
+              leur densité moyenne suit la pluie des simulations publiées.
             </li>
             <li>
               Les simulations climatiques et GEOCARB III n’utilisent pas les mêmes teneurs en CO₂. L’écart

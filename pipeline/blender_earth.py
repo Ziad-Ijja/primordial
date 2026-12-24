@@ -3,7 +3,7 @@
 usage: blender -b --factory-startup -P blender_earth.py -- <era id>
 
   Earth_sculpt  6.3 M quads, true PaleoDEM relief (vertically exaggerated)
-  Sculpt patch  one face of that sculpt plus a small rim; textures are baked one face at a time,
+  Sculpt patch  one face at full texture resolution plus a small rim; textures are baked one face at a time,
                 because baking the whole atlas at once needs over 20 GB of memory
   Earth         the web mesh; receives the normals baked from the sculpt
   Ocean         sea-level sphere, for looking at the .blend only (the app shades its own water)
@@ -28,8 +28,8 @@ CFG = json.loads((HERE / "eras.json").read_text())
 OUT = HERE / "build" / ERA
 SIZE, GUTTER = CFG["atlas"]["face"], CFG["atlas"]["gutter"]
 SCALE = CFG["reliefExaggeration"] / (CFG["radiusKm"] * 1000)
-SCULPT_SUBDIV, WEB_SUBDIV = 1024, 160
-RIM = 9  # extra quads around a sculpt patch: enough to cover the atlas gutter
+SCULPT_SUBDIV, PATCH_SUBDIV, WEB_SUBDIV = 1024, 2016, 256
+RIM = 18  # extra quads around a sculpt patch: enough to cover the atlas gutter
 T0 = time.time()
 
 
@@ -76,7 +76,7 @@ def grid_quads(n):
 
 def sculpt_patch(face, height):
     """One face of the sculpt, extended by RIM quads so that it covers its whole atlas cell."""
-    g = np.arange(-RIM, SCULPT_SUBDIV + RIM + 1) / SCULPT_SUBDIV
+    g = np.arange(-RIM, PATCH_SUBDIV + RIM + 1) / PATCH_SUBDIV
     s, t = np.meshgrid(g, g)
     k = 1 - 2 * GUTTER / SIZE
     u, v = GUTTER / SIZE + s * k, GUTTER / SIZE + t * k
@@ -195,41 +195,57 @@ class Nodes:
         return n
 
 
-def surface_material(img_a, img_b):
+def surface_material(img_a, img_b, img_c):
     mat = bpy.data.materials.new("Paleo surface")
     mat.use_nodes = True
     n = Nodes(mat)
     n.pos = n.add("ShaderNodeNewGeometry").outputs["Position"]
-    a, b = n.image(img_a), n.image(img_b)
+    a, b, c = n.image(img_a), n.image(img_b), n.image(img_c)
     sa, sb = n.add("ShaderNodeSeparateColor"), n.add("ShaderNodeSeparateColor")
     n.put(sa.inputs[0], a.outputs["Color"])
     n.put(sb.inputs[0], b.outputs["Color"])
     h_km, veg, rain = sa.outputs  # km, 0-1, m/yr
     temp, ice, seaice = sb.outputs  # degC / 50, 0-1, 0-1
+    sc = n.add("ShaderNodeSeparateColor")
+    n.put(sc.inputs[0], c.outputs["Color"])
+    cut = sc.outputs[0]  # valley floor -1, crest +1
 
-    big, fine = n.noise(5.0, 6.0), n.noise(42.0, 9.0, 0.68)
-    jitter = n.math("MULTIPLY", n.math("SUBTRACT", big, 0.5), 0.55)
-    wet = n.math("ADD", rain, jitter)
+    big, mid = n.noise(3.2, 7.0, 0.58), n.noise(11.0, 9.0, 0.62)
+    small, fine = n.noise(38.0, 9.0, 0.68), n.noise(150.0, 6.0, 0.7)
+    wet = n.math("ADD", rain, n.math("MULTIPLY", n.math("SUBTRACT", mid, 0.5), 0.9))
+    crest, floor_ = n.ramp(cut, 0.05, 0.75), n.ramp(cut, -0.05, -0.65)
 
-    # Bare ground: pale and ochre where dry, iron-red where hot and wet, grey where cold.
-    dry = n.mix(n.ramp(big, 0.35, 0.65), "#b3946b", "#a07a52")
-    humid = n.mix(n.ramp(temp, 0.24, 0.48), "#6f6354", "#7d5138")
-    ground = n.mix(n.ramp(wet, 0.25, 1.25), dry, humid)
-    ground = n.mix(n.ramp(temp, 0.16, -0.10), ground, "#7a756c")
-    ground = n.mix(n.ramp(h_km, 0.9, 2.6), ground, n.mix(n.ramp(fine, 0.4, 0.6), "#6b6157", "#93877a"))
+    # Bare ground. Dry: pale sand, ochre and rust provinces. Hot and wet: laterite. Cold: grey-brown.
+    sand = n.mix(n.ramp(big, 0.38, 0.60), "#cfae7d", "#b07a47")
+    sand = n.mix(n.math("MULTIPLY", n.ramp(mid, 0.50, 0.68), 0.75), sand, "#8c5636")
+    sand = n.mix(n.math("MULTIPLY", n.ramp(small, 0.52, 0.72), 0.55), sand, "#d9c39a")
+    humid = n.mix(n.ramp(temp, 0.24, 0.48), "#74685a", n.mix(n.ramp(mid, 0.4, 0.6), "#7c4c33", "#94694a"))
+    ground = n.mix(n.ramp(wet, 0.25, 1.35), sand, humid)
+    cold = n.mix(n.ramp(mid, 0.38, 0.62), "#6d675e", "#8c8171")
+    ground = n.mix(n.ramp(temp, 0.18, -0.10), ground, cold)
+    # Water sorts the ground: bedrock on the crests, pale sediment on the valley floors.
+    ground = n.mix(n.math("MULTIPLY", crest, 0.60), ground, n.mix(n.ramp(mid, 0.4, 0.6), "#4f3f33", "#6a5344"))
+    ground = n.mix(n.math("MULTIPLY", floor_, 0.45), ground, "#d3bd95")
+    peaks = n.mix(n.ramp(small, 0.38, 0.62), "#544a42", "#8b7e71")
+    ground = n.mix(n.math("MULTIPLY", n.ramp(h_km, 1.0, 2.6), 0.8), ground, peaks)
 
-    # Plant cover: open cryptogam/shrub tones first, closed forest only at high productivity.
-    open_veg = n.mix(n.ramp(temp, 0.15, 0.45), "#6a6a48", "#73703f")
-    forest = n.mix(n.ramp(fine, 0.35, 0.65), "#2b4024", "#3f5630")
-    plants = n.mix(n.ramp(veg, 0.35, 0.85), open_veg, forest)
-    plants = n.mix(n.ramp(h_km, 0.8, 2.4), plants, "#77735a")  # thinner cover upslope
-    land = n.mix(n.ramp(veg, 0.05, 0.45), ground, plants)
+    # Plant cover: open and tawny first, closed dark forest only at high productivity.
+    open_veg = n.mix(n.ramp(temp, 0.15, 0.45), "#6d6946", "#86783f")
+    wood = n.mix(n.ramp(mid, 0.38, 0.62), "#4c5a2b", "#5e6434")
+    forest = n.mix(n.ramp(small, 0.34, 0.66), "#1b3016", "#30481f")
+    forest = n.mix(n.math("MULTIPLY", n.ramp(mid, 0.50, 0.70), 0.55), forest, "#42562a")
+    plants = n.mix(n.ramp(veg, 0.18, 0.50), open_veg, wood)
+    plants = n.mix(n.ramp(veg, 0.50, 0.88), plants, forest)
+    plants = n.mix(n.math("MULTIPLY", floor_, 0.45), plants, "#20381a")  # denser along the valleys
+    plants = n.mix(n.math("MULTIPLY", crest, 0.30), plants, "#6b6a42")
+    plants = n.mix(n.math("MULTIPLY", n.ramp(h_km, 1.1, 3.0), 0.85), plants, n.mix(n.ramp(small, 0.4, 0.6), "#4c4e33", "#6f6a54"))
+    land = n.mix(n.ramp(veg, 0.03, 0.40), ground, plants)
 
     # Sea floor, seen through shallow water or when the oceans are drained.
-    floor = n.mix(n.ramp(h_km, -3.2, -0.15), "#4d5052", "#a79a7d")
-    surf = n.mix(n.ramp(h_km, -0.004, 0.004), floor, land)
-    tone = n.ramp(fine, 0.15, 0.85)
-    surf = n.mix(0.45, surf, n.mix(tone, "#6d6d6d", "#ffffff"), "MULTIPLY")
+    floor = n.mix(n.ramp(h_km, -3.2, -0.15), "#4d5052", n.mix(n.ramp(mid, 0.4, 0.6), "#9a8c6e", "#b3a585"))
+    surf = n.mix(n.ramp(h_km, -0.055, -0.012), floor, land)
+    tone = n.ramp(fine, 0.2, 0.8)
+    surf = n.mix(0.38, surf, n.mix(tone, "#6d6d6d", "#ffffff"), "MULTIPLY")
     surf = n.mix(ice, surf, n.mix(tone, "#d3dde3", "#f4f7f8"))
     surf = n.mix(n.math("MULTIPLY", seaice, 0.94), surf, n.mix(tone, "#b9ccd6", "#e6eef1"))
 
@@ -242,7 +258,7 @@ def surface_material(img_a, img_b):
     n.put(emit.inputs["Color"], surf)
     out = n.add("ShaderNodeOutputMaterial")
     n.put(out.inputs["Surface"], bsdf.outputs[0])
-    return mat, n, emit, bsdf, out, (a, b)
+    return mat, n, emit, bsdf, out, (a, b, c)
 
 
 def web_material(albedo, normal):
@@ -338,7 +354,7 @@ def bake_faces(scene, f, data_images, web, webmat, albedo, normal, mat, n, emit,
         web.data.uv_layers["Bake"].data.foreach_set("uv", (uv - (col, row)).astype(np.float32).ravel())
         scene.cycles.samples = 1
         bake(webmat, cell_normal, web, (patch,), type="NORMAL", normal_space="TANGENT", uv_layer="Bake",
-             use_selected_to_active=True, cage_extrusion=0.01, max_ray_distance=0.03)
+             use_selected_to_active=True, cage_extrusion=0.02, max_ray_distance=0.06)
 
         # Darker valleys, lighter crests. Computed from the relief: slopes this gentle make
         # Cycles' own occlusion bake hit the surface it starts from.
@@ -362,12 +378,13 @@ def main():
     scene = bpy.context.scene
     log(f"device: {use_gpu(scene)}")
     f = {k: np.load(OUT / f"{k}.npy", mmap_mode="r")
-         for k in ("height", "veg", "rain", "temp", "ice", "seaice", "base", "cavity")}
+         for k in ("height", "veg", "rain", "temp", "ice", "seaice", "base", "cavity", "cut")}
 
     def data_images(at):
         g = {k: v[at] for k, v in f.items()}
         return (data_image("height_plants_rain", (g["base"] / 1000, g["veg"], g["rain"] / 1000)),
-                data_image("temperature_ice", (g["temp"] / 50, g["ice"], g["seaice"])))
+                data_image("temperature_ice", (g["temp"] / 50, g["ice"], g["seaice"])),
+                data_image("valleys_crests", (g["cut"],)))
 
     web = cube_sphere("Earth", WEB_SUBDIV, f["height"])
     w, h = SIZE * 3, SIZE * 2
@@ -375,7 +392,7 @@ def main():
     normal = bake_image("normal", w, h, True)
     webmat = web_material(albedo, normal)
     web.data.materials.append(webmat)
-    mat, n, emit, bsdf, out, data_nodes = surface_material(None, None)
+    mat, n, emit, bsdf, out, data_nodes = surface_material(None, None, None)
     bake_faces(scene, f, data_images, web, webmat, albedo, normal, mat, n, emit, bsdf, out, data_nodes)
     save(albedo, OUT / "albedo.png")
     save(normal, OUT / "normal.png")

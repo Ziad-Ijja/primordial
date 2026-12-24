@@ -19,3 +19,6 @@ __pycache__
 # Local project instructions and source raster assets
 /AGENT.md
 /PALEOMAP PaleoAtlas Rasters v3/
+
+# Working copies made by Claude Code
+/.claude/worktrees/

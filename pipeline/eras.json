@@ -1,6 +1,6 @@
 {
   "radiusKm": 6371,
-  "reliefExaggeration": 16,
+  "reliefExaggeration": 50,
   "atlas": { "face": 2048, "gutter": 16 },
   "eras": [
     { "id": "cambrian", "demMa": 510, "climateSlice": "007_510Ma", "landPlants": false },

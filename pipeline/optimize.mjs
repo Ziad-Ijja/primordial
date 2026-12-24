@@ -36,16 +36,16 @@ for (const era of eras) {
     const size = (img, width) => img.resize(width, null, { kernel: 'lanczos3' })
     await Promise.all([
       size(sharp(src('albedo.png')), w)
-        .webp({ quality: 86, smartSubsample: true, effort: 5 })
+        .webp({ quality: 82, smartSubsample: true, effort: 5 })
         .toFile(dst(`albedo${suffix}.webp`)),
       size(sharp(src('normal.png')), w)
-        .webp({ quality: 88, smartSubsample: true, effort: 5 })
+        .webp({ quality: 74, smartSubsample: true, effort: 5 })
         .toFile(dst(`normal${suffix}.webp`)),
       size(sharp(src('height.png')), w)
-        .webp({ quality: 92, effort: 5 })
+        .webp({ lossless: true, effort: 5 }) // lossy blocks would show as staircases along the coasts
         .toFile(dst(`height${suffix}.webp`)),
-      size(sharp(src('clouds.png')), w / 2)
-        .webp({ quality: 82, effort: 5 })
+      size(sharp(src('clouds.png')), w)
+        .webp({ quality: 66, effort: 5 })
         .toFile(dst(`clouds${suffix}.webp`)),
     ])
   }

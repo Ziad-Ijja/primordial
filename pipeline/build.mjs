@@ -55,7 +55,9 @@ async function step(label, stamp, key, outputs, work) {
   console.log(`${label}: ${Math.round((Date.now() - start) / 1000)} s`)
 }
 
-const MAPS = ['height', 'veg', 'rain', 'temp', 'ice', 'seaice', 'cavity', 'base'].map((k) => `${k}.npy`)
+const MAPS = ['height', 'veg', 'rain', 'temp', 'ice', 'seaice', 'cavity', 'base', 'cut'].map(
+  (k) => `${k}.npy`,
+)
 const WEB = ['earth.glb', 'ice.webp'].concat(
   ['albedo', 'normal', 'height', 'clouds'].flatMap((k) => [`${k}.webp`, `${k}-half.webp`]),
 )
@@ -67,14 +69,24 @@ try {
   const inputs = raw.map((p) => [p, size(`raw/${p.replaceAll('\\', '/')}`)])
   const mapsKey = hash(
     inputs,
-    ...['maps.py', 'sources.py', 'cubesphere.py', 'eras.json', 'uv.lock'].map(read),
+    ...[
+      'maps.py',
+      'noise.py',
+      'relief.py',
+      'weather.py',
+      'winds.py',
+      'clouds.py',
+      'sources.py',
+      'cubesphere.py',
+      'eras.json',
+      'uv.lock',
+    ].map(read),
   )
   const globeKey = hash(mapsKey, blender, read('blender_earth.py'))
   const webKey = hash(globeKey, read('optimize.mjs'))
 
-  // Maps (CPU) are made one era at a time, ahead of Blender (GPU), so that the two overlap
-  // without ever holding two eras of the same step in memory.
-  const maps = []
+  // Maps come first, one era at a time: together with a full-resolution sculpt in Blender they
+  // would not fit in 16 GB of memory.
   let previous = Promise.resolve()
   for (const era of eras) {
     const dir = `build/${era}`
@@ -82,7 +94,6 @@ try {
     previous = previous.then(() =>
       step(`${era} maps`, `${dir}/.maps`, mapsKey, outputs, () => python('maps.py', era)),
     )
-    maps.push(previous)
   }
 
   // Mostly waiting for web services, so it runs next to Blender.
@@ -97,9 +108,9 @@ try {
   })
 
   const globes = (async () => {
-    for (const [i, era] of eras.entries()) {
+    await previous
+    for (const era of eras) {
       const dir = `build/${era}`
-      await maps[i]
       const outputs = ['earth_raw.glb', 'albedo.png', 'normal.png', 'earth.blend'].map((f) => `${dir}/${f}`)
       await step(`${era} globe`, `${dir}/.globe`, globeKey, outputs, () =>
         run(

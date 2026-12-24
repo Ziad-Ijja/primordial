@@ -9,6 +9,7 @@ import { cubeSphere, toVector } from './geo'
 import { LabelProjector } from './labels'
 import {
   ATMOSPHERE_RADIUS,
+  CLOUD_RADIUS,
   createAtmosphere,
   createLayer,
   type Layer,
@@ -18,6 +19,8 @@ import {
 import { FossilSites, Graticule, Stars } from './overlays'
 
 const cloudSphere = cubeSphere(64)
+/** Mountains cast shadows; phones get a coarser map. */
+const shadowSize = navigator.maxTouchPoints > 1 ? 2048 : 4096
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
 
 interface Shown {
@@ -72,8 +75,8 @@ function Earths() {
 
   return stack.map(({ era, geometry, layer }) => (
     <group key={era}>
-      <mesh geometry={geometry} material={layer.ground} frustumCulled={false} />
-      <mesh geometry={cloudSphere} material={layer.cloud} scale={1.014} renderOrder={1} />
+      <mesh geometry={geometry} material={layer.ground} frustumCulled={false} castShadow receiveShadow />
+      <mesh geometry={cloudSphere} material={layer.cloud} scale={CLOUD_RADIUS} renderOrder={1} />
     </group>
   ))
 }
@@ -160,7 +163,7 @@ function Rig() {
     side.crossVectors(UP, dir).normalize()
     dir.applyQuaternion(q.setFromAxisAngle(side, -0.3)).applyQuaternion(q.setFromAxisAngle(UP, -0.82))
     world.sun.value.lerp(dir, 1 - Math.exp(-dt * 3)).normalize()
-    sun.current?.position.copy(world.sun.value)
+    sun.current?.position.copy(world.sun.value).multiplyScalar(3)
 
     const s = useStore.getState()
     const ease = 1 - Math.exp(-dt * 5)
@@ -170,7 +173,21 @@ function Rig() {
 
   return (
     <>
-      <directionalLight ref={sun} intensity={SUN_INTENSITY} color="#fff4e4" />
+      <directionalLight
+        ref={sun}
+        intensity={SUN_INTENSITY}
+        color="#fff4e4"
+        castShadow
+        shadow-mapSize={[shadowSize, shadowSize]}
+        shadow-camera-left={-1.05}
+        shadow-camera-right={1.05}
+        shadow-camera-top={1.05}
+        shadow-camera-bottom={-1.05}
+        shadow-camera-near={1.5}
+        shadow-camera-far={3.6}
+        shadow-bias={-0.0006}
+        shadow-normalBias={0.0025}
+      />
       <ambientLight intensity={0.16} color="#9db8dc" />
     </>
   )
@@ -201,6 +218,7 @@ export default function Globe() {
   }, [])
   return (
     <Canvas
+      shadows="percentage"
       camera={{ position: start, fov: 38, near: 0.05, far: 200 }}
       dpr={[1, 2]}
       gl={async (props) => {

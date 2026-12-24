@@ -39,8 +39,8 @@ A step is skipped when its code and its inputs have not changed since it last su
 | Step | File | Result |
 |---|---|---|
 | 1 | `fetch.py` | Downloads only the time slices used, from Zenodo and GitHub |
-| 2 | `maps.py` | Relief, plant cover, ice and clouds, laid out on a cube-sphere atlas |
-| 3 | `blender_earth.py` | 6.3 M-quad sculpt, node material, baked 153 k-vertex web mesh, `earth.blend` |
+| 2 | `maps.py` | Eroded relief (`relief.py`), plant cover, ice, and clouds from a simulated day of weather (`weather.py`, `clouds.py`), laid out on a cube-sphere atlas |
+| 3 | `blender_earth.py` | 6.3 M-quad sculpt, node material, baked 393 k-vertex web mesh, `earth.blend` |
 | 4 | `science.py` | Fossils, continent positions and atmosphere in `src/data/generated/` |
 | 5 | `optimize.mjs` | Meshopt GLB and WebP textures in `public/earth/` |
 
@@ -60,8 +60,9 @@ To change the look by hand, open `pipeline/build/<era>/earth.blend` and edit the
 
 ### What is interpretation
 
-- Relief is exaggerated 16 times.
+- Relief is exaggerated 50 times.
 - Plant cover comes from the Miami productivity model (Lieth 1975), which is calibrated on modern plants. The Cambrian has none.
 - Surface colours are rendering choices.
-- Fine mountain texture and cloud shapes are procedural. They never move a coastline.
+- Ridges, valleys and small bays are procedural. The PaleoDEM is rounded to 40 m, which turns coasts into staircases; smoothing it can shift a coast by about one grid cell (11 km).
+- Clouds show one invented day. They come from a simplified simulation of winds and humidity; only their mean density follows the published rainfall.
 - The PaleoDEMs have a mismatch at 180° and at the poles; it is smoothed over 3° along the meridian and within 9° of the poles.

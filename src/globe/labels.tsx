@@ -15,7 +15,7 @@ function useLabels() {
     return [
       ...e.data.continents.map((c) => ({ ...c, sea: false })),
       ...e.seas.map((s) => ({ ...s, sea: true })),
-    ].map((l) => ({ ...l, key: `${era}-${l.name}`, at: toVector(l.lon, l.lat, 1.02) }))
+    ].map((l) => ({ ...l, key: `${era}-${l.name}`, at: toVector(l.lon, l.lat, 1.028) }))
   }, [era])
 }
 
