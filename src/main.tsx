@@ -1,10 +1,10 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
+import '@fontsource-variable/literata'
+import '@fontsource/ibm-plex-sans-condensed/400.css'
+import '@fontsource/ibm-plex-sans-condensed/500.css'
 import './index.css'
-import App from './App.tsx'
+import { createRoot } from 'react-dom/client'
+import { App } from './App'
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+const root = document.getElementById('root')
+if (!root) throw new Error('#root is missing')
+createRoot(root).render(<App />)

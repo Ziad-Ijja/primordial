@@ -1,0 +1,10 @@
+{
+  "radiusKm": 6371,
+  "reliefExaggeration": 16,
+  "atlas": { "face": 2048, "gutter": 16 },
+  "eras": [
+    { "id": "cambrian", "demMa": 510, "climateSlice": "007_510Ma", "landPlants": false },
+    { "id": "carboniferous", "demMa": 310, "climateSlice": "047_311Ma", "landPlants": true },
+    { "id": "permian", "demMa": 290, "climateSlice": "051_293Ma", "landPlants": true }
+  ]
+}
