@@ -1,6 +1,6 @@
 # Primordial
 
-Three lost Earths you can turn in your hand: the Cambrian (510 Ma), the Carboniferous (310 Ma) and the Permian (290 Ma). Each globe is a real 3D model built in Blender from published elevation and climate data. Fossil sites are shown where they stood at the time.
+Three lost Earths you can turn in your hand: the Cambrian (510 Ma), the Carboniferous (310 Ma) and the Permian (290 Ma). Each globe is a relief model computed from published elevation and climate data. Fossil sites are shown where they stood at the time.
 
 The interface is in French.
 
@@ -20,31 +20,28 @@ The browser needs WebGPU or WebGL 2. Add `?webgl` to the address to force WebGL 
 
 - three.js `WebGPURenderer` with TSL shaders, through React Three Fiber
 - React 19, TypeScript, Vite, Tailwind CSS 4, Zustand, Biome, Vitest
-- Blender 5 (Cycles), Python with uv, and glTF-Transform for the Earth pipeline
+- Python with uv (NumPy, Numba) for the Earth pipeline
 
 ## Rebuild the Earths
 
-The finished models are in `public/earth/`. You only need this to change them. It requires Blender 5.x, [uv](https://docs.astral.sh/uv/) and Node.
+The finished files are in `public/earth/`. You only need this to change them. It requires [uv](https://docs.astral.sh/uv/).
 
 ```bash
-npm run earth                                   # all three
-npm run earth -- permian                        # one era
-npm run earth -- --force                        # redo every step, even if nothing changed
-BLENDER=/path/to/blender npm run earth          # Blender installed elsewhere (bash)
-$env:BLENDER="C:/path/to/blender.exe"; npm run earth   # same, in PowerShell
+npm run earth                  # only what changed
+npm run earth -- permian       # one era
+npm run earth -- --force       # everything again
 ```
 
 A step is skipped when its code and its inputs have not changed since it last succeeded.
 
-| Step | File | Result |
+| To change | Edit | Time, 3 eras |
 |---|---|---|
-| 1 | `fetch.py` | Downloads only the time slices used, from Zenodo and GitHub |
-| 2 | `maps.py` | Eroded relief (`relief.py`), plant cover, ice, and clouds from a simulated day of weather (`weather.py`, `clouds.py`), laid out on a cube-sphere atlas |
-| 3 | `blender_earth.py` | 6.3 M-quad sculpt, node material, baked 393 k-vertex web mesh, `earth.blend` |
-| 4 | `science.py` | Fossils, continent positions and atmosphere in `src/data/generated/` |
-| 5 | `optimize.mjs` | Meshopt GLB and WebP textures in `public/earth/` |
+| Colours of the ground, plants, sea floor | `surface.py` | 20 s (7 s for one era) |
+| Clouds | `clouds.py`, `weather.py` | 1 min |
+| Shape of the relief, plant cover, ice | `relief.py`, `maps.py` | 1 min 15 s |
+| Relief exaggeration, water, light, atmosphere | `src/globe/geo.ts`, `src/globe/materials.ts` | nothing to rebuild |
 
-To change the look by hand, open `pipeline/build/<era>/earth.blend` and edit the "Paleo surface" material.
+The first run does everything, in about 2 min 30 s plus the downloads. Texture size is `atlas.face` in `eras.json`.
 
 ## Data
 

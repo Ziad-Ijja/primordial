@@ -15,7 +15,7 @@ it('round-trips longitude and latitude', () => {
   }
 })
 
-it('follows the glTF axes written by Blender: north is +Y, 90E is -Z', () => {
+it('puts north on +Y and 90E on -Z', () => {
   expect(toVector(0, 90).y).toBeCloseTo(1)
   expect(toVector(90, 0).z).toBeCloseTo(-1)
 })

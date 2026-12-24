@@ -1,24 +1,19 @@
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import * as THREE from 'three/webgpu'
+import config from '../../pipeline/eras.json'
 import type { EraId } from '../data/eras'
+import { cubeSphere } from './geo'
 
 export interface EarthAssets {
   geometry: THREE.BufferGeometry
   albedo: THREE.Texture
-  normal: THREE.Texture
+  slope: THREE.Texture
   height: THREE.Texture
   ice: THREE.Texture
   clouds: THREE.Texture
 }
 
 const cache = new Map<EraId, Promise<EarthAssets>>()
-const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
 const images = new THREE.TextureLoader()
-
-/** Small or low-density screens cannot resolve the 6K set, so they get the half-size one. */
-const half = () =>
-  Math.max(screen.width, screen.height) * devicePixelRatio < 1600 || navigator.maxTouchPoints > 1
 
 async function texture(url: string, color = false) {
   const t = await images.loadAsync(url)
@@ -28,43 +23,36 @@ async function texture(url: string, color = false) {
   return t
 }
 
+const sphere = cubeSphere(config.meshSubdivisions)
+
+/** The shared sphere plus a `height` attribute, in metres; the shader raises the relief from it. */
 async function geometry(url: string) {
-  const { scene } = await gltf.loadAsync(url)
-  scene.updateMatrixWorld(true)
-  let mesh: THREE.Mesh | undefined
-  scene.traverse((o) => {
-    if (o instanceof THREE.Mesh) mesh = o
-  })
-  if (!mesh) throw new Error(`${url} contains no mesh`)
-  // Positions are quantised in the file; restore real globe units so that the shader
-  // can read elevation as |position| - 1.
-  const src = mesh.geometry.getAttribute('position')
-  const out = new Float32Array(src.count * 3)
-  const v = new THREE.Vector3()
-  for (let i = 0; i < src.count; i++)
-    v.fromBufferAttribute(src, i)
-      .applyMatrix4(mesh.matrixWorld)
-      .toArray(out, i * 3)
-  mesh.geometry.setAttribute('position', new THREE.BufferAttribute(out, 3))
-  return mesh.geometry as THREE.BufferGeometry
+  const res = await fetch(url)
+  const heights = Float32Array.from(new Int16Array(await res.arrayBuffer()))
+  if (!res.ok || heights.length !== sphere.getAttribute('position').count)
+    throw new Error(`${url} does not match the globe mesh: run npm run earth`)
+  const geo = new THREE.BufferGeometry()
+  for (const name of ['position', 'normal', 'uv']) geo.setAttribute(name, sphere.getAttribute(name))
+  geo.setAttribute('height', new THREE.BufferAttribute(heights, 1))
+  geo.setIndex(sphere.getIndex())
+  return geo
 }
 
 export function loadEarth(era: EraId): Promise<EarthAssets> {
   const hit = cache.get(era)
   if (hit) return hit
   const dir = `${import.meta.env.BASE_URL}earth/${era}`
-  const s = half() ? '-half' : ''
   const job = Promise.all([
-    geometry(`${dir}/earth.glb`),
-    texture(`${dir}/albedo${s}.webp`, true),
-    texture(`${dir}/normal${s}.webp`),
-    texture(`${dir}/height${s}.webp`),
+    geometry(`${dir}/relief.bin`),
+    texture(`${dir}/albedo.webp`, true),
+    texture(`${dir}/slope.webp`),
+    texture(`${dir}/height.webp`),
     texture(`${dir}/ice.webp`),
-    texture(`${dir}/clouds${s}.webp`),
-  ]).then(([geometry, albedo, normal, height, ice, clouds]) => ({
+    texture(`${dir}/clouds.webp`),
+  ]).then(([geometry, albedo, slope, height, ice, clouds]) => ({
     geometry,
     albedo,
-    normal,
+    slope,
     height,
     ice,
     clouds,

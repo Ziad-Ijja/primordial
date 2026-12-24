@@ -12,6 +12,7 @@ import time
 import urllib.parse
 import urllib.request
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 import scipy.io
@@ -61,8 +62,9 @@ def rotate(points, age):
 
 def fossils(era):
     (old, young), taxa = TAXA[era["id"]]
-    dem, res = sources.dem(era["demMa"]), {}
-    for t in taxa:
+    dem = sources.dem(era["demMa"])
+
+    def one(t):
         q = urllib.parse.urlencode({"base_name": t, "show": "coords,loc", "limit": "all"})
         rec = get(f"https://paleobiodb.org/data1.2/occs/list.json?{q}")["records"]
         info = get(f"https://paleobiodb.org/data1.2/taxa/single.json?name={t}&show=attr,class")["records"][0]
@@ -78,10 +80,12 @@ def fossils(era):
             kept.append({"lon": round(lon, 2), "lat": round(lat, 2), "n": len(rs), "country": rs[0].get("cc2"),
                          "ageMa": [max(r["eag"] for r in rs), min(r["lag"] for r in rs)]})
         z = [float(sources.sample(dem, np.array([s["lon"]]), np.array([s["lat"]]))[0]) for s in kept]
-        res[t] = {"attribution": info.get("att"), "occurrences": sum(s["n"] for s in kept), "sites": kept}
         print(f"  {t}: {len(rec)} occ, {len(kept)}/{len(sites)} sites, on continental crust "
               f"{sum(v > -1500 for v in z)}/{len(z)}, {info.get('att')}")
-    return res
+        return {"attribution": info.get("att"), "occurrences": sum(s["n"] for s in kept), "sites": kept}
+
+    with ThreadPoolExecutor(3) as pool:  # nearly all the time is spent waiting for the servers
+        return dict(zip(taxa, pool.map(one, taxa)))
 
 
 def continents(era):

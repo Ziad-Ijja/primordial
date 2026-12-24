@@ -1,4 +1,4 @@
-"""Step 1 - download the published datasets into raw/ (only the slices we use)."""
+"""Before anything else - download the published datasets into raw/ (only the slices we use)."""
 import json
 import pathlib
 import urllib.request

@@ -62,7 +62,7 @@ def build(z, d, seed):
     grid = lambda a: a.reshape(size, size)
 
     # Capes and bays below the grid size: the map is read about half a cell to the side.
-    bend = noise.vector_fbm(p, 45, 6, seed + 500, gain=0.64) * 3.4 * CELL
+    bend = noise.vector_fbm(p, 45, 4, seed + 500, gain=0.64) * 3.4 * CELL
     q = p + bend
     q /= np.linalg.norm(q, axis=-1, keepdims=True)
     lon, lat = cs.lonlat(q)
@@ -71,7 +71,7 @@ def build(z, d, seed):
 
     # Massifs and hills give the slopes a shape; water then cuts them.
     warp = p + noise.vector_fbm(p, 14, 4, seed + 70) * 0.03
-    massif = grid(noise.fbm(warp, 26, 5, seed + 3, gain=0.55))
+    massif = grid(noise.fbm(warp, 26, 4, seed + 3, gain=0.55))
     ridge = grid(noise.fbm(warp, 34, 4, seed + 1, ridged=True, gain=0.5))
     inland = smoothstep(0, 260, up)
     high = smoothstep(500, 1900, up)
@@ -80,10 +80,10 @@ def build(z, d, seed):
     rough = inland * (60 + 190 * province + 0.10 * up) * (1 - high) + 0.42 * up * high
     body = base + rough * (massif * 1.3 + ridge * 0.35 * high)
     g = tangent_gradient(body, d).reshape(-1, 3)
-    cut = grid(noise.gullies(p, g, 44, 4, seed + 9, 9000.0))
+    cut = grid(noise.gullies(p, g, 44, 3, seed + 9, 9000.0))
     basins = grid(noise.gullies(p, g, 13, 3, seed + 29, 4000.0)) * (1 - high)
     depth = inland * (30 + 90 * province + 0.13 * up + 0.10 * up * high)
     detail = body - base + cut * depth + basins * inland * (60 + 0.10 * up)
-    abyssal = grid(noise.fbm(p, 40, 6, seed + 40, gain=0.55)) * 200 * smoothstep(1200, 3200, down)
+    abyssal = grid(noise.fbm(p, 40, 4, seed + 40, gain=0.55)) * 200 * smoothstep(1200, 3200, down)
     height = base + np.where(base > 0, np.maximum(detail, -0.72 * up), 0) + abyssal
     return {"base": base, "height": height, "cut": (cut * (0.35 + 0.65 * np.maximum(province, high)) + 0.6 * basins) * inland}

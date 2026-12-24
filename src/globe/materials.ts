@@ -1,6 +1,7 @@
 import {
   abs,
   atan,
+  attribute,
   cameraPosition,
   dFdx,
   dFdy,
@@ -19,8 +20,6 @@ import {
   mix,
   mx_noise_float,
   normalize,
-  normalLocal,
-  normalMap,
   positionGeometry,
   positionWorld,
   sign,
@@ -29,7 +28,6 @@ import {
   texture,
   transformNormalToView,
   uniform,
-  varying,
   vec2,
   vec3,
   vec4,
@@ -37,7 +35,7 @@ import {
 import * as THREE from 'three/webgpu'
 import config from '../../pipeline/eras.json'
 import type { EarthAssets } from './assets'
-import { METRE } from './geo'
+import { METRE, RELIEF_EXAGGERATION } from './geo'
 
 /** Values shared by every layer of the scene, animated from React. */
 export const world = {
@@ -105,20 +103,11 @@ function mipLevel(map: THREE.Texture, surface: THREE.Node<'vec3'>) {
 
 function earthMaterials(a: EarthAssets, mask: ReturnType<typeof dissolve>) {
   const ground = new THREE.MeshPhysicalNodeMaterial()
-  // Normalised per vertex first: otherwise the relief of the sea floor would wrinkle the water above it.
-  const up = normalize(varying(normalize(positionGeometry)))
+  const up = normalize(positionGeometry)
   const level = world.seaLevel
 
-  // The mesh carries the sea floor; vertices below sea level are lifted to the water surface.
-  // They take the normal of the water too: three.js derives extra roughness from it, which would
-  // print the slopes of the sea floor on the reflection of the sun.
-  ground.positionNode = Fn(() => {
-    const out = normalize(positionGeometry)
-    const surface = level.mul(METRE).add(1)
-    const height = positionGeometry.length()
-    normalLocal.assign(height.lessThan(surface).select(out, normalLocal))
-    return out.mul(max(height, surface))
-  })()
+  // Vertices carry the sea floor; those below sea level are lifted to the water surface.
+  ground.positionNode = up.mul(max(attribute<'float'>('height', 'float'), level).mul(METRE).add(1))
 
   // Logarithmic code, see encode_height in pipeline/maps.py. It saturates at 45 m above sea level.
   const code = texture(a.height)
@@ -167,14 +156,15 @@ function earthMaterials(a: EarthAssets, mask: ReturnType<typeof dissolve>) {
     .mul(0.72)
     .oneMinus()
   ground.colorNode = mix(bare, water, open).mul(cloudShade)
-  // Wind roughens the sea unevenly, which breaks up the reflection of the sun.
-  const wind = mx_noise_float(up.mul(vec3(7, 15, 7)))
-    .mul(0.05)
-    .add(0.4)
-  ground.roughnessNode = mix(mix(float(0.96), float(0.6), ice), wind, open)
-  ground.specularIntensityNode = mix(float(0.12), float(0.42), open)
+  // The sun only leaves a faint sheen on the sea: a brighter one looks like a white stain, since the
+  // light follows the camera.
+  ground.roughnessNode = mix(mix(float(0.96), float(0.6), ice), float(0.42), open)
+  ground.specularIntensityNode = mix(float(0.12), float(0.07), open)
   ground.metalness = 0
-  ground.normalNode = normalize(mix(normalMap(texture(a.normal), vec2(1.25)), transformNormalToView(up), wet))
+  // Slope of the ground as a vector along the surface, see encode_slope in pipeline/surface.py.
+  const g = texture(a.slope).rgb.sub(0.5).mul(2)
+  const slope = g.div(max(length(g).oneMinus(), 0.02)).mul(0.02 * RELIEF_EXAGGERATION)
+  ground.normalNode = transformNormalToView(normalize(up.sub(slope.mul(wet.oneMinus()))))
   ground.maskNode = mask
 
   const cloud = new THREE.MeshStandardNodeMaterial({ transparent: true, depthWrite: false, roughness: 1 })
@@ -260,7 +250,7 @@ export function createAtmosphere() {
           .add(0.012),
       )
       const lit = smoothstep(-0.19, 0.04, mu)
-      const tau = rayleigh.add(mie).mul(density.mul(H).mul(min(airmass, 38)).add(depth.mul(0.5)))
+      const tau = rayleigh.add(mie).mul(density.mul(H).mul(min(airmass, 9)).add(depth.mul(0.5)))
       const s = exp(tau.negate()).mul(slab).mul(lit)
       light.addAssign(s)
       glare.addAssign(s)

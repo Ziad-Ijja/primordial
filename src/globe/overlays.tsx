@@ -4,7 +4,7 @@ import * as THREE from 'three/webgpu'
 import { eraById } from '../data/eras'
 import { useStore } from '../store'
 import { loadEarth } from './assets'
-import { toVector } from './geo'
+import { METRE, toVector } from './geo'
 
 /** Decorative star field: the real Palaeozoic sky is unknown, so no constellation is implied. */
 export function Stars() {
@@ -77,19 +77,18 @@ export function Graticule() {
 
 const Z = new THREE.Vector3(0, 0, 1)
 
-/** Highest point of the model within about 100 km of each position, so that no marker sinks into a mountain. */
+/** Highest ground within about 100 km of each position, so that no marker sinks into a mountain. */
 function groundRadius(geometry: THREE.BufferGeometry, at: THREE.Vector3[]) {
   const p = geometry.getAttribute('position').array
-  const out = at.map(() => 1)
-  for (let i = 0; i < p.length; i += 3) {
-    const [x, y, z] = [p[i] as number, p[i + 1] as number, p[i + 2] as number]
+  const h = geometry.getAttribute('height').array
+  const top = at.map(() => 0)
+  for (let i = 0; i < h.length; i++) {
+    const [x, y, z] = [p[i * 3] as number, p[i * 3 + 1] as number, p[i * 3 + 2] as number]
     at.forEach((v, k) => {
-      if (x * v.x + y * v.y + z * v.z < 0.98) return
-      const r = Math.hypot(x, y, z)
-      if ((x * v.x + y * v.y + z * v.z) / r > 0.99987) out[k] = Math.max(out[k] as number, r)
+      if (x * v.x + y * v.y + z * v.z > 0.99987) top[k] = Math.max(top[k] as number, h[i] as number)
     })
   }
-  return out
+  return top.map((m) => 1 + m * METRE)
 }
 
 /** One disc per fossil locality of the selected genus, at its reconstructed position. */

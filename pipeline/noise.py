@@ -119,3 +119,13 @@ def gullies(p, grad, freq, octaves, seed, steep):
             f *= 2.03
         out[i] = total / norm
     return out
+
+
+@njit(parallel=True, fastmath=True, cache=True)
+def lerp(k, a, b):
+    """Blend two (n, 3) arrays. Lives here because numba recompiles a file each time it is edited."""
+    out = np.empty((k.size, 3), np.float32)
+    for i in prange(k.size):
+        for c in range(3):
+            out[i, c] = a[i, c] + (b[i, c] - a[i, c]) * k[i]
+    return out

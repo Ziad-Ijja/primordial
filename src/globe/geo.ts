@@ -1,9 +1,11 @@
 import * as THREE from 'three/webgpu'
 import config from '../../pipeline/eras.json'
 
-/** Radius change per metre of elevation, identical to the Blender export (globe radius = 1). */
-export const METRE = config.reliefExaggeration / (config.radiusKm * 1000)
-export const RELIEF_EXAGGERATION = config.reliefExaggeration
+/** Without it the relief would be invisible at this scale. Applied live: change it freely. */
+export const RELIEF_EXAGGERATION = 50
+export const EARTH_RADIUS = 6.371e6
+/** Radius change per metre of elevation (globe radius = 1). */
+export const METRE = RELIEF_EXAGGERATION / EARTH_RADIUS
 
 /** Geographic to globe coordinates: Y is the north pole, longitude 0 faces +X. */
 export function toVector(lon: number, lat: number, radius = 1, out = new THREE.Vector3()) {
@@ -17,7 +19,7 @@ export function toLonLat(v: THREE.Vector3): [lon: number, lat: number] {
   return [THREE.MathUtils.radToDeg(Math.atan2(-n.z, n.x)), THREE.MathUtils.radToDeg(Math.asin(n.y))]
 }
 
-// Same faces and atlas layout as pipeline/cubesphere.py (which uses Blender's Z-up axes).
+// Same faces and atlas layout as pipeline/cubesphere.py (which uses Z-up axes).
 const FACES = [
   [
     [1, 0, 0],
@@ -51,7 +53,7 @@ const FACES = [
   ],
 ] as const
 
-/** Smooth sphere carrying the pipeline's atlas UVs, used for the cloud layer. */
+/** Smooth sphere carrying the pipeline's atlas UVs. Vertex order matches relief.bin. */
 export function cubeSphere(n: number) {
   const pos: number[] = []
   const uv: number[] = []

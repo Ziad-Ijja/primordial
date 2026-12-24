@@ -13,7 +13,7 @@ from scipy.ndimage import gaussian_filter
 from winds import advect
 
 A, OMEGA, DAY = 6.371e6, 7.292e-5, 86400.0
-LMAX, NLAT, NLON = 127, 194, 384
+LMAX, NLAT, NLON = 85, 130, 256
 
 
 class Sphere:
@@ -45,7 +45,7 @@ def jet(lat, centre, width, speed):
     return speed * np.exp(-(((lat - centre) / width) ** 2))
 
 
-def simulate(rain, seed, days=20, kept_hours=60):
+def simulate(rain, seed, days=14, kept_hours=60):
     """rain(lon, lat) -> mm/yr. Returns (lat, lon, humidity 0-1.3, [(u, v)] of the last hours, dt)."""
     s = Sphere()
     rng = np.random.default_rng(seed)
@@ -61,7 +61,7 @@ def simulate(rain, seed, days=20, kept_hours=60):
     storm = np.exp(-(((np.abs(lat) - 47) / 13) ** 2)) + 0.16 * np.exp(-((lat / 16) ** 2))
 
     # Humidity the climate sustains locally: wet where the simulated rain falls.
-    wet = np.clip(gaussian_filter(rain(lon, lat), (4, 6), mode=("nearest", "wrap")) / 1500, 0, 1) ** 0.6
+    wet = np.clip(gaussian_filter(rain(lon, lat), (2.7, 4), mode=("nearest", "wrap")) / 1500, 0, 1) ** 0.6
     clim = 0.38 + 0.50 * wet
     qs = np.exp(-2.9 * np.sin(phi) ** 2)  # saturation falls with temperature
 
@@ -70,7 +70,7 @@ def simulate(rain, seed, days=20, kept_hours=60):
     z = z0 + s.to_spec(s.to_grid(white()) * 2e-6 * storm)
     q = clim * qs
     stir = white()
-    dt = 600.0
+    dt = 900.0
     damp = np.exp(-dt / (0.10 * DAY) * (s.l / LMAX) ** 8)
     relax = dt / (9 * DAY)
     steps, keep = int(days * DAY / dt), int(kept_hours * 3600 / dt)
@@ -83,7 +83,7 @@ def simulate(rain, seed, days=20, kept_hours=60):
         u, v = -dy, dx
         gy, gx = s.gradient(z + f_c)
         tend = -s.to_spec(u * gx + v * gy)
-        stir = stir * 0.992 + white() * 0.126  # slowly changing stirring, as by growing storms
+        stir = stir * 0.988 + white() * 0.154  # slowly changing stirring, as by growing storms
         tend = tend + s.to_spec(s.to_grid(stir) * storm) * 6.5e-11
         past = [tend, *past[:2]]  # third-order Adams-Bashforth
         step = tend if len(past) < 3 else (23 * past[0] - 16 * past[1] + 5 * past[2]) / 12
