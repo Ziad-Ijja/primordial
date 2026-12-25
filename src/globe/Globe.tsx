@@ -17,12 +17,12 @@ import {
   world,
 } from './materials'
 import { Coasts, FossilSites, Graticule, Stars } from './overlays'
+import { Pace, reducedMotion, resolution, turning, wake } from './pace'
 import { Pointer } from './pointer'
 
 const cloudSphere = cubeSphere(64)
 /** Mountains cast shadows; phones get a coarser map. */
 const shadowSize = navigator.maxTouchPoints > 1 ? 2048 : 4096
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
 
 interface Shown {
   era: EraId
@@ -58,12 +58,17 @@ function Earths() {
   }, [era])
 
   const highlight = useRef<THREE.Mesh>(null)
+  const clouds = useRef<(THREE.Mesh | null)[]>([])
   useFrame((_, dt) => {
     const top = stack.at(-1)
     if (!top) return
     if (highlight.current) highlight.current.visible = world.hoverOn.value + world.selectOn.value > 0.01
+    for (const m of clouds.current) if (m) m.visible = world.clouds.value > 0.005
     const p = top.layer.progress
-    if (p.value < 1) p.value = reducedMotion ? 1 : Math.min(1, p.value + Math.min(dt, 0.05) / 1.6)
+    if (p.value < 1) {
+      wake()
+      p.value = reducedMotion ? 1 : Math.min(1, p.value + Math.min(dt, 0.05) / 1.6)
+    }
     const old = stack.length > 1 ? stack[0] : undefined
     if (old) {
       old.layer.invert.value = 1
@@ -80,7 +85,15 @@ function Earths() {
   return stack.map(({ era, geometry, layer }, i) => (
     <group key={era}>
       <mesh geometry={geometry} material={layer.ground} frustumCulled={false} castShadow receiveShadow />
-      <mesh geometry={cloudSphere} material={layer.cloud} scale={CLOUD_RADIUS} renderOrder={1} />
+      <mesh
+        ref={(m) => {
+          clouds.current[i] = m
+        }}
+        geometry={cloudSphere}
+        material={layer.cloud}
+        scale={CLOUD_RADIUS}
+        renderOrder={1}
+      />
       {i === stack.length - 1 && (
         <mesh
           ref={highlight}
@@ -116,6 +129,11 @@ function fitDistance(width: number, height: number, wide: boolean) {
   const half = Math.atan(((0.9 * room) / height) * Math.tan(THREE.MathUtils.degToRad(FOV / 2)))
   return THREE.MathUtils.clamp(1 / Math.sin(half), 2.5, 8)
 }
+
+/** Radians per second seen from afar; slower from close by, so that the ground keeps the same pace on screen. */
+const ROTATION = 0.076
+/** The shadows are drawn again once the sun has moved by this much, in radians: less than a pixel on the ground. */
+const SHADOW_STEP = 0.004
 
 const UP = new THREE.Vector3(0, 1, 0)
 
@@ -173,17 +191,33 @@ function Rig() {
       target.current = null
       zoom.current = null
     }
-    const c = controls as unknown as THREE.EventDispatcher<{ start: object }>
+    const c = controls as unknown as THREE.EventDispatcher<{ start: object; change: object }>
+    // The globe keeps gliding after the hand has let go, hence 'change' as well.
+    const glide = () => {
+      if (!turning()) wake(300)
+    }
     c.addEventListener('start', stop)
-    return () => c.removeEventListener('start', stop)
+    c.addEventListener('change', glide)
+    return () => {
+      c.removeEventListener('start', stop)
+      c.removeEventListener('change', glide)
+    }
   }, [controls])
 
   const { side, dir, q } = useMemo(
     () => ({ side: new THREE.Vector3(), dir: new THREE.Vector3(), q: new THREE.Quaternion() }),
     [],
   )
+  /** Until when a new Earth is dissolving in, and its shadows with it. */
+  const fade = useRef(0)
+  const shaded = useRef({ sun: new THREE.Vector3(), sea: 0, era: '' })
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05)
+    if (zoom.current || target.current) wake()
+    else if (turning()) {
+      const near = Math.min(1, (camera.position.length() - 1) / 2.7)
+      camera.position.applyAxisAngle(UP, -ROTATION * near * dt)
+    }
     if (zoom.current) {
       const r = camera.position.length()
       camera.position.setLength(
@@ -215,12 +249,33 @@ function Rig() {
     side.crossVectors(UP, dir).normalize()
     dir.applyQuaternion(q.setFromAxisAngle(side, -0.3)).applyQuaternion(q.setFromAxisAngle(UP, -0.82))
     world.sun.value.lerp(dir, 1 - Math.exp(-dt * 3)).normalize()
+    // Never stop on a sun, a sea or clouds that are still on their way. A sun that trails the slow rotation is fine.
+    if (!turning() && world.sun.value.distanceTo(dir) > 0.002) wake(100)
     sun.current?.position.copy(world.sun.value).multiplyScalar(3)
 
     const s = useStore.getState()
     const ease = 1 - Math.exp(-dt * 5)
     world.seaLevel.value += (s.seaLevel - world.seaLevel.value) * ease
     world.clouds.value += ((s.clouds ? 1 : 0) - world.clouds.value) * ease
+    if (Math.abs(s.seaLevel - world.seaLevel.value) > 1 || Math.abs(+s.clouds - world.clouds.value) > 0.005)
+      wake(100)
+
+    const last = shaded.current
+    const fading = performance.now() < fade.current
+    if (last.era !== s.shown) {
+      last.era = s.shown ?? ''
+      fade.current = performance.now() + 4000
+    }
+    if (
+      sun.current &&
+      (fading ||
+        last.sun.distanceTo(world.sun.value) > SHADOW_STEP ||
+        Math.abs(last.sea - world.seaLevel.value) > 1)
+    ) {
+      last.sun.copy(world.sun.value)
+      last.sea = world.seaLevel.value
+      sun.current.shadow.needsUpdate = true
+    }
   })
 
   return (
@@ -230,6 +285,7 @@ function Rig() {
         intensity={SUN_INTENSITY}
         color="#fff4e4"
         castShadow
+        shadow-autoUpdate={false}
         shadow-mapSize={[shadowSize, shadowSize]}
         shadow-camera-left={-1.05}
         shadow-camera-right={1.05}
@@ -246,24 +302,24 @@ function Rig() {
 }
 
 function Controls() {
-  const rotate = useStore((s) => s.rotate && !s.taxon && !s.region && !s.hovered)
   return (
     <OrbitControls
       makeDefault
       enablePan={false}
       enableDamping
-      dampingFactor={0.06}
+      dampingFactor={0.1}
       rotateSpeed={0.45}
       zoomSpeed={0.6}
       minDistance={1.55}
       maxDistance={8}
-      autoRotate={rotate && !reducedMotion}
-      autoRotateSpeed={0.22}
+      onStart={() => wake()}
+      onEnd={() => wake()}
     />
   )
 }
 
 export default function Globe() {
+  const [step, setStep] = useState(0)
   const start = useMemo(() => {
     const { view } = eraById(useStore.getState().era)
     return toVector(view.lon - 35, view.lat, 3.7)
@@ -272,7 +328,8 @@ export default function Globe() {
     <Canvas
       shadows="percentage"
       camera={{ position: start, fov: FOV, near: 0.05, far: 200 }}
-      dpr={[1, 2]}
+      frameloop="never"
+      dpr={resolution(innerWidth, innerHeight, step)}
       gl={async (props) => {
         const force = new URLSearchParams(location.search).has('webgl')
         const r = new THREE.WebGPURenderer({
@@ -297,6 +354,7 @@ export default function Globe() {
       <Pointer />
       <LabelProjector />
       <Controls />
+      <Pace step={step} onSlow={() => setStep(step + 1)} />
     </Canvas>
   )
 }

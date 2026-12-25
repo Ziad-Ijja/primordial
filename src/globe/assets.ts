@@ -15,9 +15,9 @@ export interface EarthAssets {
 
 /** Which continent each point belongs to, written by pipeline/regions.py. */
 export interface RegionMap {
-  /** Red = continent, unfiltered. */
+  /** Red = continent; same image, unfiltered. */
   id: THREE.Texture
-  /** Green = distance to the outline, blue = land or shelf, both filtered. */
+  /** Green = distance to the outline, blue = distance to the continent's own edge at sea, both filtered. */
   outline: THREE.Texture
   /** Position in the era's list of continents, or -1 in the open sea. */
   at: (dir: THREE.Vector3) => number

@@ -5,6 +5,7 @@ import { eraById } from '../data/eras'
 import { useStore } from '../store'
 import { loadEarth } from './assets'
 import { METRE, toVector } from './geo'
+import { wake } from './pace'
 
 /** Decorative star field: the real Palaeozoic sky is unknown, so no constellation is implied. */
 export function Stars() {
@@ -97,6 +98,7 @@ export function Coasts() {
           last = next
         }
         setGeometry(new THREE.BufferGeometry().setFromPoints(pts))
+        wake()
       })
       .catch((e: unknown) => console.error(e))
     return () => {
@@ -162,8 +164,9 @@ export function FossilSites() {
   const o = useMemo(() => new THREE.Object3D(), [])
   const scale = useRef(0)
   useEffect(() => {
-    if (sites.length) scale.current = 0
-  }, [sites])
+    if (ground.length) scale.current = 0
+    wake()
+  }, [ground])
 
   useFrame(({ camera }, dt) => {
     scale.current = Math.min(1, scale.current + dt * 2.5)

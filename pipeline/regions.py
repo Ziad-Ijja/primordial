@@ -80,19 +80,25 @@ def smooth_index(era, age, step=0.5):
     return [pole(v) for v in votes]
 
 
-def vote(votes, lon, lat):
-    """1-based continent at each place, from `smooth_index`."""
+def vote(votes, lon, lat, margins=False):
+    """1-based continent at each place, from `smooth_index`. With `margins`, also how far each candidate is ahead
+    of the best of the others: a smooth field that crosses zero on the border."""
     h, w = votes[0].shape
     x = (np.asarray(lon) + 180) % 360 / 360 * w - 0.5
     y = np.clip((90 - np.asarray(lat)) / 180 * (h - 2) + 0.5, 0, h - 1)
     x0, y0 = np.floor(x).astype(int), np.minimum(np.floor(y).astype(int), h - 2)
     fx, fy = (x - x0).astype(np.float32), (y - y0).astype(np.float32)
     best, index = np.full(np.shape(x), -1, np.float32), np.zeros(np.shape(x), np.uint8)
+    scores = []
     for i, v in enumerate(votes):
         a = (v[y0, x0 % w] * (1 - fx) + v[y0, (x0 + 1) % w] * fx) * (1 - fy) + (v[y0 + 1, x0 % w] * (1 - fx) + v[y0 + 1, (x0 + 1) % w] * fx) * fy
         index = np.where(a > best, i, index).astype(np.uint8)
         best = np.maximum(a, best)
-    return index
+        if margins:
+            scores.append(a)
+    if not margins:
+        return index
+    return index, {i: scores[i] - np.max(scores[:i] + scores[i + 1 :], axis=0) for i in np.unique(index)}
 
 
 def outline_points(field, d):
@@ -111,30 +117,41 @@ def outline_points(field, d):
 def texture(cfg, src, out, votes):
     size, gutter = cfg["atlas"]["face"], cfg["atlas"]["gutter"]
     base = np.load(src / "maps.npz")["base"]
-    lines, cells = [], []
+    lines, borders, shelves, cells = [], [], [], []
     for f in range(6):
         d = cs.cell_directions(f, size, gutter)
         h = base[f // 3 * size : (f // 3 + 1) * size, f % 3 * size : (f % 3 + 1) * size]
         lines.append(outline_points(h, d))
+        shelves.append(outline_points(h - SHELF, d))
         step = slice(None, None, 4)
         coarse = d[step, step]
-        index = vote(votes, *cs.lonlat(coarse))
-        for i in np.unique(index):
-            suture = outline_points(np.where(index == i, 1.0, -1.0), coarse)
+        for margin in vote(votes, *cs.lonlat(coarse), margins=True)[1].values():
+            suture = outline_points(margin, coarse)
             if len(suture):
                 lon, lat = cs.lonlat(suture / np.linalg.norm(suture, axis=-1, keepdims=True))
                 # Only where land continues on both sides; elsewhere the coast is the outline.
                 lines.append(suture[sources.sample(texture.dem, lon, lat) > 0])
-    p = np.concatenate(lines)
-    tree = cKDTree(p / np.linalg.norm(p, axis=-1, keepdims=True))
-    for f in range(6):
-        d = cs.cell_directions(f, FACE, gutter * FACE // size)
-        lon, lat = cs.lonlat(d)
-        km = tree.query(d.reshape(-1, 3), distance_upper_bound=1.2 * REACH_KM / RADIUS, workers=-1)[0].reshape(FACE, FACE) * RADIUS
+                borders.append(suture)
+
+    def distance(points, d):
+        p = np.concatenate(points)
+        tree = cKDTree(p / np.linalg.norm(p, axis=-1, keepdims=True))
+        km = tree.query(d.reshape(-1, 3), distance_upper_bound=1.2 * REACH_KM / RADIUS, workers=-1)[0] * RADIUS
+        return np.minimum(km, REACH_KM).reshape(d.shape[:2])
+
+    faces = [cs.cell_directions(f, FACE, gutter * FACE // size) for f in range(6)]
+    outline, border, shelf = (distance(points, np.concatenate(faces)) for points in (lines, borders, shelves))
+    for f, d in enumerate(faces):
+        rows = slice(f * FACE, (f + 1) * FACE)
         k = size // FACE
         land = base[f // 3 * size : (f // 3 + 1) * size, f % 3 * size : (f % 3 + 1) * size].reshape(FACE, k, FACE, k).mean((1, 3))
-        km = np.minimum(km, REACH_KM) * np.where(land > 0, 1, -1)
-        cells.append(np.stack([vote(votes, lon, lat) * ID_STEP, np.round(128 + km / REACH_KM * 127), (land > SHELF) * 255], -1))
+        km = outline[rows] * np.where(land > 0, 1, -1)
+        # Distance inside the continent to its own edge (the shelf break or a neighbour), negative in the deep sea.
+        # Never exactly zero, so that the sign can be read back from a single texel.
+        ground = land > SHELF
+        edge = np.where(ground, np.minimum(shelf[rows], border[rows]), -shelf[rows]) / REACH_KM * 127
+        edge = np.where(ground, np.maximum(edge, 1), np.minimum(edge, -1))
+        cells.append(np.stack([vote(votes, *cs.lonlat(d)) * ID_STEP, np.round(128 + km / REACH_KM * 127), np.round(128 + edge)], -1))
     # Row 0 of the atlas is v = 0, like the other textures.
     Image.fromarray(cs.to_atlas(cells).astype(np.uint8)[::-1]).save(out / "regions.webp", lossless=True, method=6)
 

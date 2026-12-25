@@ -1,5 +1,5 @@
 import { useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three/webgpu'
 import { eraById } from '../data/eras'
 import { REGION_TEXTS } from '../data/regions'
@@ -8,6 +8,7 @@ import { loadEarth, type RegionMap } from './assets'
 import { tooltip } from './dom'
 import { toVector } from './geo'
 import { world } from './materials'
+import { wake } from './pace'
 
 /** A press that moves further than this is a drag of the globe, not a click. */
 const DRAG_PX = 6
@@ -63,36 +64,11 @@ export function Pointer() {
     [gl, camera, ray, ndc, unit, hit],
   )
 
-  useEffect(() => {
-    const el = gl.domElement
-    let down: { x: number; y: number } | null = null
-    const local = (e: PointerEvent) => ({ x: e.offsetX, y: e.offsetY })
-    const move = (e: PointerEvent) => {
-      at.current = e.pointerType === 'mouse' && !e.buttons ? local(e) : null
-    }
-    const leave = () => {
-      at.current = null
-    }
-    const press = (e: PointerEvent) => {
-      down = e.isPrimary ? local(e) : null
-    }
-    const release = (e: PointerEvent) => {
-      const p = local(e)
-      if (!down || e.button !== 0 || Math.hypot(p.x - down.x, p.y - down.y) > DRAG_PX) return
-      const found = find(p)
-      const s = useStore.getState()
-      if (found && s.shown === s.era) s.open({ region: found.region, taxon: null })
-    }
-    const on = { pointermove: move, pointerleave: leave, pointerdown: press, pointerup: release }
-    for (const [name, f] of Object.entries(on)) el.addEventListener(name, f as EventListener)
-    return () => {
-      for (const [name, f] of Object.entries(on)) el.removeEventListener(name, f as EventListener)
-    }
-  }, [gl, find])
-
   /** Last continent pointed at. Only a change counts, so a resting mouse does not fight the keyboard. */
   const pointed = useRef<string | null>(null)
-  useFrame((_, dt) => {
+
+  /** Updates the tooltip and the continent pointed at. Plain HTML: moving the mouse does not redraw the globe. */
+  const follow = useCallback(() => {
     const s = useStore.getState()
     const p = at.current
     const found = p && find(p)
@@ -133,7 +109,41 @@ export function Pointer() {
         tooltip.box.style.transform = `translate(${p.x + (flip ? -18 : 18)}px, ${p.y + 20}px)${flip ? ' translateX(-100%)' : ''}`
       }
     }
+  }, [gl, camera, find])
 
+  useEffect(() => {
+    const el = gl.domElement
+    let down: { x: number; y: number } | null = null
+    const local = (e: PointerEvent) => ({ x: e.offsetX, y: e.offsetY })
+    const move = (e: PointerEvent) => {
+      at.current = e.pointerType === 'mouse' && !e.buttons ? local(e) : null
+      follow()
+    }
+    const leave = () => {
+      at.current = null
+      follow()
+    }
+    const press = (e: PointerEvent) => {
+      down = e.isPrimary ? local(e) : null
+    }
+    const release = (e: PointerEvent) => {
+      const p = local(e)
+      if (!down || e.button !== 0 || Math.hypot(p.x - down.x, p.y - down.y) > DRAG_PX) return
+      const found = find(p)
+      const s = useStore.getState()
+      if (found && s.shown === s.era) s.open({ region: found.region, taxon: null })
+    }
+    const on = { pointermove: move, pointerleave: leave, pointerdown: press, pointerup: release }
+    for (const [name, f] of Object.entries(on)) el.addEventListener(name, f as EventListener)
+    return () => {
+      for (const [name, f] of Object.entries(on)) el.removeEventListener(name, f as EventListener)
+    }
+  }, [gl, find, follow])
+
+  useFrame((_, dt) => {
+    // The globe may turn under a mouse that stays still.
+    follow()
+    const s = useStore.getState()
     const regions = s.shown ? eraById(s.shown).data.regions : []
     const ease = 1 - Math.exp(-dt * FADE)
     for (const [id, which, on] of [
@@ -146,6 +156,7 @@ export function Pointer() {
         on.value = 0
       }
       on.value += ((i ? 1 : 0) - on.value) * ease
+      if (Math.abs((i ? 1 : 0) - on.value) > 0.005) wake(100)
     }
   })
   return null

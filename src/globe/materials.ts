@@ -53,9 +53,22 @@ export const world = {
 }
 export const SUN_INTENSITY = 6
 
+/** Worked out only where `on` is true. Noise is what costs most here, and it rarely shows everywhere. */
+const only = (on: THREE.Node<'bool'>, rest: number, value: (p: THREE.Node<'vec3'>) => THREE.Node<'float'>) =>
+  Fn(() => {
+    // Read before the branch: a value first met inside it would not exist outside.
+    const p = normalize(positionGeometry).toVar()
+    const v = float(rest).toVar()
+    If(on, () => {
+      v.assign(value(p))
+    })
+    return v
+  })()
+
 /** 0 = fully hidden, 1 = fully visible; `invert` lets the outgoing globe use the same front. */
 function dissolve(progress: THREE.UniformNode<'float', number>, invert: THREE.UniformNode<'float', number>) {
-  const n = mx_noise_float(normalize(positionGeometry).mul(3.2)).mul(0.42).add(0.5)
+  // -1: visible for good once the dissolve is over.
+  const n = only(progress.lessThan(1), -1, (p) => mx_noise_float(p.mul(3.2)).mul(0.42).add(0.5))
   const visible = n.lessThan(progress.mul(1.3).sub(0.15))
   return invert.greaterThan(0.5).select(visible.not(), visible)
 }
@@ -132,9 +145,11 @@ function earthMaterials(a: EarthAssets, mask: ReturnType<typeof dissolve>) {
   // Grain finer than the texture, only seen from close by.
   const pixel = max(length(dFdx(up)), length(dFdy(up)))
   const close = smoothstep(0.0009, 0.0004, pixel)
-  const grain = mx_noise_float(up.mul(900))
-    .mul(0.6)
-    .add(mx_noise_float(up.mul(2100)).mul(0.4))
+  const grain = only(close.greaterThan(0), 0, (p) =>
+    mx_noise_float(p.mul(900))
+      .mul(0.6)
+      .add(mx_noise_float(p.mul(2100)).mul(0.4)),
+  )
   const base = texture(a.albedo).rgb.mul(grain.mul(close).mul(0.3).add(1))
   const nearPresent = smoothstep(-400, -20, level)
   const ice = texture(a.ice).r
@@ -145,8 +160,9 @@ function earthMaterials(a: EarthAssets, mask: ReturnType<typeof dissolve>) {
 
   // Beer-Lambert absorption over the sea floor plus in-water scattering. Only the first tens of metres
   // look turquoise; currents and plankton make the open sea slightly uneven.
-  const patches = mx_noise_float(up.mul(5).add(mx_noise_float(up.mul(9)).mul(0.5)))
-  const murk = mx_noise_float(up.mul(26).add(patches)).mul(0.5).add(1)
+  const sea = wet.greaterThan(0)
+  const patches = only(sea, 0, (p) => mx_noise_float(p.mul(5).add(mx_noise_float(p.mul(9)).mul(0.5)))).toVar()
+  const murk = only(sea, 1, (p) => mx_noise_float(p.mul(26).add(patches)).mul(0.5).add(1))
   const through = exp(vec3(0.075, 0.026, 0.02).mul(depth.mul(murk)).negate())
   const shallow = mix(vec3(0.012, 0.085, 0.105), vec3(0.006, 0.036, 0.072), smoothstep(5, 90, depth))
   const deep = mix(vec3(0.0025, 0.0125, 0.036), vec3(0.004, 0.0195, 0.047), patches.mul(0.5).add(0.5))
@@ -179,9 +195,11 @@ function earthMaterials(a: EarthAssets, mask: ReturnType<typeof dissolve>) {
   // Close by, finer billows eat into the thin parts of the texture.
   const smooth = texture(a.clouds).r
   const near = smoothstep(0.0016, 0.0005, max(length(dFdx(up)), length(dFdy(up))))
-  const billow = mx_noise_float(up.mul(420))
-    .add(mx_noise_float(up.mul(980)).mul(0.6))
-    .add(mx_noise_float(up.mul(2300)).mul(0.15))
+  const billow = only(near.greaterThan(0), 0, (p) =>
+    mx_noise_float(p.mul(420))
+      .add(mx_noise_float(p.mul(980)).mul(0.6))
+      .add(mx_noise_float(p.mul(2300)).mul(0.15)),
+  )
   const c = smooth.add(billow.mul(smooth).mul(smooth.oneMinus().add(0.12)).mul(0.95).mul(near)).clamp(0, 1)
   // Light reaching a point of the layer depends on how much cloud stands between it and the sun.
   const lod = mipLevel(a.clouds, up)
@@ -224,7 +242,13 @@ function highlightMaterial(a: EarthAssets, mask: ReturnType<typeof dissolve>) {
   const around = [0, 1, 2, 3, 4, 5, 6, 7].map((k) =>
     idAt(3 * Math.cos((k * Math.PI) / 4), 3 * Math.sin((k * Math.PI) / 4)),
   )
-  // The four texels around the point, blended by hand: numbers cannot be interpolated, "is it this one" can.
+  // The four texels around the point, blended by hand: the number of a continent cannot be interpolated, the
+  // distance to its edge can.
+  const toKm = (v: THREE.Node<'float'>) =>
+    v
+      .mul(255)
+      .sub(128)
+      .mul(REACH_KM / 127)
   const cell = at.mul(vec2(width, height)).sub(0.5)
   const f = fract(cell)
   const corners = [0, 1, 2, 3].map((k) => {
@@ -233,41 +257,43 @@ function highlightMaterial(a: EarthAssets, mask: ReturnType<typeof dissolve>) {
       .add(vec2(x + 0.5, y + 0.5))
       .div(vec2(width, height))
     const weight = (x ? f.x : f.x.oneMinus()).mul(y ? f.y : f.y.oneMinus())
-    return {
-      id: texture(a.regions.id, texel)
-        .r.mul(255 / ID_STEP)
-        .round(),
-      weight,
-    }
+    const t = texture(a.regions.id, texel)
+    return { id: t.r.mul(255 / ID_STEP).round(), km: toKm(t.b), weight }
   })
-  const field = texture(a.regions.outline, at)
-  const km = field.g
-    .mul(255)
-    .sub(128)
-    .mul(REACH_KM / 127)
+  const km = toKm(texture(a.regions.outline, at).g)
   const pixel = max(length(dFdx(up)), length(dFdy(up))).mul(EARTH_RADIUS / 1000)
-  const coast = abs(km)
   const width1 = max(pixel.mul(1.5), 5)
-  const line = smoothstep(width1.add(pixel), width1, coast)
-  const halo = smoothstep(width1.mul(3.2), width1, coast)
-  const ground = smoothstep(0.35, 0.65, field.b)
-
   const layer = (id: THREE.UniformNode<'float', number>, on: THREE.UniformNode<'float', number>) => {
     const is = (n: THREE.Node<'float'>) => abs(n.sub(id)).lessThan(0.5).select(float(1), float(0))
-    const share = corners.reduce<THREE.Node<'float'>>((v, c) => v.add(is(c.id).mul(c.weight)), float(0))
-    const inside = smoothstep(0.35, 0.65, share).mul(ground).mul(on)
-    // A few texels of tolerance keep the line smooth where two continents touch.
-    const near = around.reduce<THREE.Node<'float'>>((v, n) => max(v, is(n)), float(0)).mul(on)
-    return { inside, near, on }
+    // Distance inside the continent, negative outside it, whether in the deep sea or on a neighbour.
+    const depth = corners.reduce<THREE.Node<'float'>>(
+      (v, c) => v.add(mix(abs(c.km).negate(), c.km, is(c.id)).mul(c.weight)),
+      float(0),
+    )
+    // From zero up only: at the edges of the other continents this distance comes close to zero from below.
+    const inside = smoothstep(0, pixel.mul(2), depth).mul(on)
+    // A few texels of tolerance keep the line whole on the coast, but it must not run on along the neighbour's.
+    const beyond = corners.reduce<THREE.Node<'float'>>(
+      (v, c) => v.add(is(c.id).oneMinus().mul(max(c.km, 0)).mul(c.weight)),
+      float(0),
+    )
+    const near = around
+      .reduce<THREE.Node<'float'>>((v, n) => max(v, is(n)), float(0))
+      .mul(smoothstep(width1.mul(2), width1, beyond))
+      .mul(on)
+    // The coast, and on land the border with a neighbour.
+    const away = min(abs(km), km.greaterThan(0).select(abs(depth), float(REACH_KM)))
+    const line = smoothstep(width1.add(pixel), width1, away).mul(near)
+    const halo = smoothstep(width1.mul(3.2), width1, away).mul(near)
+    return { inside, line, halo, on }
   }
   const h = layer(world.hovered, world.hoverOn)
   const s = layer(world.selected, world.selectOn)
-  const near = max(h.near, s.near)
   // At the rim of the globe a pixel covers so much ground that the line would smear.
-  const bright = line.mul(near).mul(smoothstep(160, 70, pixel))
+  const bright = max(h.line, s.line).mul(smoothstep(160, 70, pixel))
   const flooded = smoothstep(4, -4, km)
   const fill = max(h.inside.mul(s.inside.oneMinus()).mul(0.1), max(h.inside, s.inside).mul(flooded).mul(0.26))
-  const dark = max(halo.mul(near).mul(0.45), s.on.sub(s.inside).max(0).mul(h.inside.oneMinus()).mul(0.5))
+  const dark = max(max(h.halo, s.halo).mul(0.45), s.on.sub(s.inside).max(0).mul(h.inside.oneMinus()).mul(0.5))
   const tint = bright.add(bright.oneMinus().mul(fill))
   const alpha = tint.add(tint.oneMinus().mul(dark))
   m.colorNode = vec3(1, 0.6, 0).mul(tint.div(max(alpha, 0.001)))
