@@ -56,7 +56,7 @@ The first run does everything, in about 3 min 30 s plus the downloads. Texture s
 Pictures and reference links of the genera are fetched separately, only when a genus is added:
 
 ```bash
-uv run --project pipeline python pipeline/pictures.py      # photographs and reconstructions, listed in CHOICES
+uv run --project pipeline python pipeline/pictures.py      # photographs, reconstructions and artists' views, listed in CHOICES
 uv run --project pipeline python pipeline/references.py    # Paleobiology Database and Wikipedia pages
 uv run --project pipeline python pipeline/leaves.py        # diagrams of two leaves that have no free picture
 ```
@@ -84,7 +84,7 @@ uv run --project pipeline python pipeline/leaves.py        # diagrams of two lea
 - Temperatures and rainfall of a continent are averages of a coarse climate simulation, corrected for altitude.
 - Fossil counts tell what has been published and entered in the database, not how common a genus was.
 - Surface colours are rendering choices.
-- Reconstructions of animals and plants are their authors' interpretations. Each caption says whether the picture shows a fossil or a reconstruction.
+- Reconstructions of animals and plants are their authors' interpretations. Each caption says whether the picture shows a fossil, a reconstruction or an artist's view, whose setting and behaviour are imagined.
 - A genus without a free picture is shown by a close relative, named in the caption.
 - Ridges, valleys and small bays are procedural. The PaleoDEM is rounded to 40 m, which turns coasts into staircases; smoothing it can shift a coast by about one grid cell (11 km).
 - Clouds show one invented day. They come from a simplified simulation of winds and humidity; only their mean density follows the published rainfall.

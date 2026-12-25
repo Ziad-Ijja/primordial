@@ -56,7 +56,7 @@
    "file": "anomalocaris-anomalocaris-ecological.webp",
    "width": 960,
    "height": 538,
-   "kind": "reconstruction",
+   "kind": "scene",
    "caption": "*Anomalocaris canadensis* chassant *Isoxys*",
    "group": false,
    "cutout": false,
@@ -64,6 +64,19 @@
    "licence": "CC BY-SA 4.0",
    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
    "page": "https://commons.wikimedia.org/wiki/File:Anomalocaris_ecological.png"
+  },
+  {
+   "file": "anomalocaris-diorama-of-the-burgess-shale-biota-middl.webp",
+   "width": 960,
+   "height": 638,
+   "kind": "scene",
+   "caption": "Un radiodonte au-dessus des éponges, diorama du Museum of the Rockies ; le genre n’est pas précisé",
+   "group": true,
+   "cutout": false,
+   "author": "James St. John",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Diorama_of_the_Burgess_Shale_Biota_(Middle_Cambrian)_-_anomalocaridid,_sponges_1.jpg"
   }
  ],
  "Opabinia": [
@@ -97,8 +110,8 @@
    "file": "opabinia-opabinia-v2.webp",
    "width": 960,
    "height": 691,
-   "kind": "reconstruction",
-   "caption": "*Opabinia regalis* dans son milieu",
+   "kind": "scene",
+   "caption": "Deux *Opabinia regalis* parmi les éponges et les algues des schistes de Burgess",
    "group": false,
    "cutout": false,
    "author": "Qohelet12",
@@ -118,6 +131,19 @@
    "licence": "CC0",
    "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
    "page": "https://commons.wikimedia.org/wiki/File:USNM_57683_Opabinia_regalis_head.jpg"
+  },
+  {
+   "file": "opabinia-burgess-shale-reconstruction.webp",
+   "width": 960,
+   "height": 570,
+   "kind": "scene",
+   "caption": "*Opabinia* poursuivant des *Amiskwia* ; leur lumière est imaginée",
+   "group": false,
+   "cutout": false,
+   "author": "PaleoEquii",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Burgess_Shale_reconstruction.jpg"
   }
  ],
  "Hallucigenia": [
@@ -138,7 +164,7 @@
    "file": "hallucigenia-hallucigenia-sparsa-2025.webp",
    "width": 824,
    "height": 960,
-   "kind": "reconstruction",
+   "kind": "scene",
    "caption": "*Hallucigenia sparsa* sur une éponge",
    "group": false,
    "cutout": false,
@@ -226,6 +252,19 @@
    "licence": "CC BY-SA 3.0",
    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
    "page": "https://commons.wikimedia.org/wiki/File:Marella_splendens120211.jpg"
+  },
+  {
+   "file": "marrella-diorama-of-the-burgess-shale-biota-middl.webp",
+   "width": 960,
+   "height": 638,
+   "kind": "scene",
+   "caption": "Un groupe de *Marrella splendens*, diorama du musée Carnegie de Pittsburgh",
+   "group": false,
+   "cutout": false,
+   "author": "James St. John",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Diorama_of_the_Burgess_Shale_Biota_(Middle_Cambrian)_-_Marrella.jpg"
   }
  ],
  "Pikaia": [
@@ -246,7 +285,7 @@
    "file": "pikaia-pikaia.webp",
    "width": 745,
    "height": 960,
-   "kind": "reconstruction",
+   "kind": "scene",
    "caption": "*Pikaia gracilens*, d’après l’étude de 2024 qui retourne l’animal",
    "group": false,
    "cutout": true,
@@ -280,6 +319,32 @@
    "licence": "CC0",
    "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
    "page": "https://commons.wikimedia.org/wiki/File:Pikaia_Burgess_Mus%C3%A9um_Grenoble_03082017.jpg"
+  },
+  {
+   "file": "pikaia-diorama-of-the-burgess-shale-biota-middl.webp",
+   "width": 960,
+   "height": 638,
+   "kind": "scene",
+   "caption": "Deux *Pikaia* devant un radiodonte, diorama du Museum of the Rockies",
+   "group": false,
+   "cutout": false,
+   "author": "James St. John",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Diorama_of_the_Burgess_Shale_Biota_(Middle_Cambrian)_-_Pikaia,_Marpolia,_sponge,_anomalocaridid.jpg"
+  },
+  {
+   "file": "pikaia-pikaia-in-brine-seep.webp",
+   "width": 960,
+   "height": 540,
+   "kind": "scene",
+   "caption": "*Pikaia gracilens* fuyant une nappe d’eau très salée, au fond de la mer",
+   "group": false,
+   "cutout": false,
+   "author": "PaleoEquii",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Pikaia_in_Brine_Seep.png"
   }
  ],
  "Olenoides": [
@@ -334,6 +399,19 @@
    "licence": "CC BY 2.5",
    "licenceUrl": "https://creativecommons.org/licenses/by/2.5",
    "page": "https://commons.wikimedia.org/wiki/File:Olenoides_serratus_oblique_with_antennas.jpg"
+  },
+  {
+   "file": "olenoides-diorama-of-the-burgess-shale-biota-middl.webp",
+   "width": 960,
+   "height": 638,
+   "kind": "scene",
+   "caption": "Deux *Olenoides*, une éponge *Choia* et des vers, diorama du musée Carnegie de Pittsburgh",
+   "group": false,
+   "cutout": false,
+   "author": "James St. John",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Diorama_of_the_Burgess_Shale_Biota_(Middle_Cambrian)_-_Olenoides_trilobites,_Choia_sponge,_annelid_worms.jpg"
   }
  ],
  "Olenellus": [
@@ -401,6 +479,19 @@
    "licence": "CC BY-SA 3.0",
    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
    "page": "https://commons.wikimedia.org/wiki/File:Olenellus_chiefensis_cephalon_CRF.jpg"
+  },
+  {
+   "file": "olenellus-evolution-in-the-past-plate-2-bhl2115533.webp",
+   "width": 698,
+   "height": 960,
+   "kind": "scene",
+   "caption": "La mer cambrienne par Alice Woodward ; *Olenellus* est en bas à droite",
+   "group": false,
+   "cutout": false,
+   "author": "Knipe",
+   "licence": "domaine public",
+   "licenceUrl": null,
+   "page": "https://commons.wikimedia.org/wiki/File:Evolution_in_the_past_(Plate_2)_BHL21155337.jpg"
   }
  ],
  "Paradoxides": [
@@ -455,6 +546,19 @@
    "licence": "CC BY-SA 3.0",
    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
    "page": "https://commons.wikimedia.org/wiki/File:Paradoxides_paradoxissimus.jpg"
+  },
+  {
+   "file": "olenellus-evolution-in-the-past-plate-2-bhl2115533.webp",
+   "width": 698,
+   "height": 960,
+   "kind": "scene",
+   "caption": "La mer cambrienne par Alice Woodward ; *Paradoxides* est en bas à gauche",
+   "group": false,
+   "cutout": false,
+   "author": "Knipe",
+   "licence": "domaine public",
+   "licenceUrl": null,
+   "page": "https://commons.wikimedia.org/wiki/File:Evolution_in_the_past_(Plate_2)_BHL21155337.jpg"
   }
  ],
  "Redlichia": [
@@ -488,7 +592,7 @@
    "file": "redlichia-redlichia-rex.webp",
    "width": 657,
    "height": 900,
-   "kind": "reconstruction",
+   "kind": "scene",
    "caption": "*Redlichia rex* et, plus petite, *Redlichia takooensis*",
    "group": false,
    "cutout": false,
@@ -550,6 +654,19 @@
    "licence": "CC BY 2.0",
    "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
    "page": "https://commons.wikimedia.org/wiki/File:Agnostus_pisiformis_fossil_trilobites_(Alum_Shale_Formation,_upper_Middle_Cambrian;_Andrarum,_Scania,_Sweden)_2_(15077350689).jpg"
+  },
+  {
+   "file": "agnostus-artistic-reconstruction-of-the-cambrian-.webp",
+   "width": 960,
+   "height": 621,
+   "kind": "scene",
+   "caption": "Une mer du Cambrien dans l’Utah ; le numéro 22, minuscule, est *Itagnostus*, un autre agnostide",
+   "group": true,
+   "cutout": false,
+   "author": "Stephen Pates​​ et al.",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Artistic_reconstruction_of_the_Cambrian_(Drumian)_Marjum_biota.png"
   }
  ],
  "Blackwelderia": [
@@ -565,6 +682,19 @@
    "licence": "CC BY-SA 4.0",
    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
    "page": "https://commons.wikimedia.org/wiki/File:BMNH_IMG_5534_Blackwelderia_sinensis.jpg"
+  },
+  {
+   "file": "blackwelderia-life-on-the-platform-margin-of-the-miaol.webp",
+   "width": 960,
+   "height": 558,
+   "kind": "scene",
+   "caption": "Une mer de Chine du Nord vers 504 millions d’années, d’après le gisement de Linyi ; *Blackwelderia* n’y est pas nommé",
+   "group": true,
+   "cutout": false,
+   "author": "Zhixin Sun et al.",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Life_on_the_platform_margin_of_the_Miaolingian_sea,_North_China.png"
   }
  ],
  "Naraoia": [
@@ -619,6 +749,19 @@
    "licence": "CC BY-SA 3.0",
    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
    "page": "https://commons.wikimedia.org/wiki/File:NaraoiaCompacta-ROM-June11-10.jpg"
+  },
+  {
+   "file": "opabinia-opabinia-v2.webp",
+   "width": 960,
+   "height": 691,
+   "kind": "scene",
+   "caption": "*Naraoia compacta*, en jaune en haut à droite, près de deux *Opabinia*",
+   "group": false,
+   "cutout": false,
+   "author": "Qohelet12",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Opabinia_v2.png"
   }
  ],
  "Haikouichthys": [
@@ -673,6 +816,19 @@
    "licence": "CC BY 4.0",
    "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
    "page": "https://commons.wikimedia.org/wiki/File:Haikouichthys_Frontal.png"
+  },
+  {
+   "file": "haikouichthys-haikouichthys-ercaicunensis-restoration.webp",
+   "width": 960,
+   "height": 740,
+   "kind": "scene",
+   "caption": "*Haikouichthys ercaicunensis* en pleine eau",
+   "group": false,
+   "cutout": false,
+   "author": "Makergreen",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Haikouichthys-ercaicunensis-restoration.jpg"
   }
  ],
  "Archaeocyathus": [
@@ -714,6 +870,19 @@
    "licence": "CC0",
    "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
    "page": "https://commons.wikimedia.org/wiki/File:Archaeocyatha_Plates_(GeoDIL_number_-_1679).jpg"
+  },
+  {
+   "file": "olenellus-evolution-in-the-past-plate-2-bhl2115533.webp",
+   "width": 698,
+   "height": 960,
+   "kind": "scene",
+   "caption": "La mer cambrienne par Alice Woodward ; *Archaeocyathus*, à droite, y est pris pour un corail",
+   "group": false,
+   "cutout": false,
+   "author": "Knipe",
+   "licence": "domaine public",
+   "licenceUrl": null,
+   "page": "https://commons.wikimedia.org/wiki/File:Evolution_in_the_past_(Plate_2)_BHL21155337.jpg"
   }
  ],
  "Meganeura": [
@@ -768,6 +937,19 @@
    "licence": "domaine public",
    "licenceUrl": null,
    "page": "https://commons.wikimedia.org/wiki/File:Brongniart_(1894)_Meganeura_fossil_illustrations.jpg"
+  },
+  {
+   "file": "meganeura-wla-hmns-prehistoric-dragonfly.webp",
+   "width": 640,
+   "height": 960,
+   "kind": "scene",
+   "caption": "*Meganeura* dans la végétation du Carbonifère, musée de Houston",
+   "group": false,
+   "cutout": false,
+   "author": "Wikipedia Loves Art participant \"The_Wookies\"",
+   "licence": "CC BY 2.5",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.5",
+   "page": "https://commons.wikimedia.org/wiki/File:WLA_hmns_Prehistoric_Dragonfly.jpg"
   }
  ],
  "Arthropleura": [
@@ -775,7 +957,7 @@
    "file": "arthropleura-arthropleura-reconstruction.webp",
    "width": 960,
    "height": 725,
-   "kind": "reconstruction",
+   "kind": "scene",
    "caption": "*Arthropleura* sur une plage de sable",
    "group": false,
    "cutout": false,
@@ -835,6 +1017,19 @@
    "licence": "CC BY-SA 2.0",
    "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
    "page": "https://commons.wikimedia.org/wiki/File:Fossil_Footprints_Arthropleura_-_geograph.org.uk_-_1994274.jpg"
+  },
+  {
+   "file": "arthropleura-diorama-of-puertollano-carboniferous-nat.webp",
+   "width": 720,
+   "height": 960,
+   "kind": "scene",
+   "caption": "*Arthropleura* laissant sa piste devant des *Calamites*, diorama du musée de Puertollano",
+   "group": false,
+   "cutout": false,
+   "author": "PePeEfe",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Diorama_of_Puertollano_Carboniferous_Natural_Monument_-_Museo_de_la_Miner%C3%ADa_y_el_Carbon%C3%ADfero_-_Puertollano_001.jpg"
   }
  ],
  "Lepidodendron": [
@@ -902,6 +1097,32 @@
    "licence": "CC BY-SA 3.0",
    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
    "page": "https://commons.wikimedia.org/wiki/File:Lepidodendron_leaf.jpg"
+  },
+  {
+   "file": "lepidodendron-diorama-of-a-late-paleozoic-forest-2-455.webp",
+   "width": 960,
+   "height": 759,
+   "kind": "scene",
+   "caption": "Troncs d’une forêt à charbon, sans doute *Sigillaria* et, derrière, *Lepidodendron* ; muséum de Cleveland",
+   "group": false,
+   "cutout": false,
+   "author": "James St. John",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Diorama_of_a_Late_Paleozoic_forest_2_(45572564842).jpg"
+  },
+  {
+   "file": "lepidodendron-.webp",
+   "width": 751,
+   "height": 496,
+   "kind": "scene",
+   "caption": "Forêt à charbon, gravure ancienne ; la légende nomme *Lepidodendron*, *Calamites* et *Cordaites*",
+   "group": false,
+   "cutout": false,
+   "author": "auteur inconnu",
+   "licence": "domaine public",
+   "licenceUrl": null,
+   "page": "https://commons.wikimedia.org/wiki/File:%D0%A0%D0%B0%D1%81%D1%82%D0%B5%D0%BD%D0%B8%D1%8F_%D0%BA%D0%B0%D0%BC%D0%B5%D0%BD%D0%BD%D0%BE%D1%83%D0%B3%D0%BE%D0%BB%D1%8C%D0%BD%D0%BE%D0%B3%D0%BE_%D0%BF%D0%B5%D1%80%D0%B8%D0%BE%D0%B4%D0%B0.jpg"
   }
  ],
  "Hylonomus": [
@@ -943,6 +1164,32 @@
    "licence": "CC BY 2.5",
    "licenceUrl": "https://creativecommons.org/licenses/by/2.5",
    "page": "https://commons.wikimedia.org/wiki/File:Hylonomus_BW.jpg"
+  },
+  {
+   "file": "hylonomus-hylonomus-lyelli-model.webp",
+   "width": 960,
+   "height": 453,
+   "kind": "scene",
+   "caption": "*Hylonomus lyelli* en sous-bois, modèle du Museum am Löwentor de Stuttgart",
+   "group": false,
+   "cutout": false,
+   "author": "Ghedoghedo",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Hylonomus_lyelli_model.jpg"
+  },
+  {
+   "file": "hylonomus-dawson-1863-air-breathers.webp",
+   "width": 960,
+   "height": 960,
+   "kind": "scene",
+   "caption": "*Hylonomus* et ses voisins des marais à charbon, dessinés par John William Dawson en 1863",
+   "group": false,
+   "cutout": true,
+   "author": "John William Dawson",
+   "licence": "domaine public",
+   "licenceUrl": null,
+   "page": "https://commons.wikimedia.org/wiki/File:Dawson_1863_air_breathers.png"
   }
  ],
  "Edestus": [
@@ -997,6 +1244,19 @@
    "licence": "CC BY-SA 4.0",
    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
    "page": "https://commons.wikimedia.org/wiki/File:Edestus_skull_drawing.svg"
+  },
+  {
+   "file": "edestus-edestus.webp",
+   "width": 450,
+   "height": 516,
+   "kind": "scene",
+   "caption": "Plusieurs *Edestus* en pleine eau ; les corps sont supposés",
+   "group": false,
+   "cutout": false,
+   "author": "Apokryltaros",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Edestus.jpg"
   }
  ],
  "Tullimonstrum": [
@@ -1064,6 +1324,19 @@
    "licence": "CC BY-SA 3.0",
    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
    "page": "https://commons.wikimedia.org/wiki/File:Tullimonstrum_gregarium_4334.JPG"
+  },
+  {
+   "file": "tullimonstrum-tullimonstrum.webp",
+   "width": 960,
+   "height": 720,
+   "kind": "scene",
+   "caption": "*Tullimonstrum* nageant près du fond",
+   "group": false,
+   "cutout": false,
+   "author": "PaleoEquii",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Tullimonstrum.png"
   }
  ],
  "Calamites": [
@@ -1118,6 +1391,32 @@
    "licence": "CC BY-SA 3.0",
    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
    "page": "https://commons.wikimedia.org/wiki/File:Calamites_cisti.JPG"
+  },
+  {
+   "file": "calamites-diorama-of-puertollano-carboniferous-nat.webp",
+   "width": 960,
+   "height": 720,
+   "kind": "scene",
+   "caption": "Forêt de *Calamites* et l’amphibien *Iberospondylus*, diorama du musée de Puertollano",
+   "group": false,
+   "cutout": false,
+   "author": "PePeEfe",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Diorama_of_Puertollano_Carboniferous_Natural_Monument_-_Museo_de_la_Miner%C3%ADa_y_el_Carbon%C3%ADfero_-_Puertollano_002.jpg"
+  },
+  {
+   "file": "calamites-diorama-the-palaeobotanical-pompeii-omph.webp",
+   "width": 792,
+   "height": 960,
+   "kind": "scene",
+   "caption": "*Calamites*, à droite, et le lycopside *Omphalophloios*, diorama du musée de Puertollano",
+   "group": false,
+   "cutout": false,
+   "author": "PePeEfe",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Diorama_The_Palaeobotanical_Pompeii_-_Omphalophloios_%26_Calamites_-_Museo_de_la_Miner%C3%ADa_y_el_Carbon%C3%ADfero_-_Puertollano_001.jpg"
   }
  ],
  "Cordaites": [
@@ -1172,6 +1471,32 @@
    "licence": "CC BY-SA 3.0",
    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
    "page": "https://commons.wikimedia.org/wiki/File:Cordaites_leaves.JPG"
+  },
+  {
+   "file": "cordaites-evolution-in-the-past-bhl20676218.webp",
+   "width": 960,
+   "height": 645,
+   "kind": "scene",
+   "caption": "Paysage du Carbonifère, planche d’un livre de Henry Knipe ; *Cordaites* est à gauche, au bord de l’eau",
+   "group": false,
+   "cutout": true,
+   "author": "Knipe, Henry Robert.",
+   "licence": "domaine public",
+   "licenceUrl": null,
+   "page": "https://commons.wikimedia.org/wiki/File:Evolution_in_the_past_BHL20676218.jpg"
+  },
+  {
+   "file": "lepidodendron-.webp",
+   "width": 751,
+   "height": 496,
+   "kind": "scene",
+   "caption": "Forêt à charbon, gravure ancienne ; la légende nomme *Cordaites* parmi les arbres",
+   "group": false,
+   "cutout": false,
+   "author": "auteur inconnu",
+   "licence": "domaine public",
+   "licenceUrl": null,
+   "page": "https://commons.wikimedia.org/wiki/File:%D0%A0%D0%B0%D1%81%D1%82%D0%B5%D0%BD%D0%B8%D1%8F_%D0%BA%D0%B0%D0%BC%D0%B5%D0%BD%D0%BD%D0%BE%D1%83%D0%B3%D0%BE%D0%BB%D1%8C%D0%BD%D0%BE%D0%B3%D0%BE_%D0%BF%D0%B5%D1%80%D0%B8%D0%BE%D0%B4%D0%B0.jpg"
   }
  ],
  "Dimetrodon": [
@@ -1239,6 +1564,45 @@
    "licence": "CC BY-SA 3.0",
    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
    "page": "https://commons.wikimedia.org/wiki/File:Dimetrodon_skeleton.JPG"
+  },
+  {
+   "file": "dimetrodon-diorama-of-a-permian-forest-floor-dimetr.webp",
+   "width": 960,
+   "height": 638,
+   "kind": "scene",
+   "caption": "*Dimetrodon* dans une forêt du Permien, diorama du musée Carnegie de Pittsburgh",
+   "group": false,
+   "cutout": false,
+   "author": "James St. John",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Diorama_of_a_Permian_forest_floor_-_Dimetrodon_1_(43884793680).jpg"
+  },
+  {
+   "file": "dimetrodon-dimetr-eryopsdb.webp",
+   "width": 960,
+   "height": 685,
+   "kind": "scene",
+   "caption": "*Dimetrodon* face à *Eryops*",
+   "group": false,
+   "cutout": false,
+   "author": "Dmitry Bogdanov",
+   "licence": "CC BY 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Dimetr_eryopsDB.jpg"
+  },
+  {
+   "file": "dimetrodon-dimetrodon8db.webp",
+   "width": 960,
+   "height": 640,
+   "kind": "scene",
+   "caption": "*Dimetrodon grandis* au lever du soleil",
+   "group": false,
+   "cutout": false,
+   "author": "Dmitry Bogdanov",
+   "licence": "CC BY 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Dimetrodon8DB.jpg"
   }
  ],
  "Eryops": [
@@ -1293,6 +1657,32 @@
    "licence": "CC BY-SA 4.0",
    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
    "page": "https://commons.wikimedia.org/wiki/File:Eryops_megacephalus_(cast)_at_G%C3%B6teborgs_Naturhistoriska_Museum_2355.jpg"
+  },
+  {
+   "file": "eryops-diorama-of-a-permian-forest-floor-eryops.webp",
+   "width": 960,
+   "height": 638,
+   "kind": "scene",
+   "caption": "*Eryops* sortant de l’eau, diorama du musée Carnegie de Pittsburgh",
+   "group": false,
+   "cutout": false,
+   "author": "James St. John",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Diorama_of_a_Permian_forest_floor_-_Eryops_(45651934102).jpg"
+  },
+  {
+   "file": "dimetrodon-dimetr-eryopsdb.webp",
+   "width": 960,
+   "height": 685,
+   "kind": "scene",
+   "caption": "*Eryops*, à droite, face à *Dimetrodon*",
+   "group": false,
+   "cutout": false,
+   "author": "Dmitry Bogdanov",
+   "licence": "CC BY 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Dimetr_eryopsDB.jpg"
   }
  ],
  "Helicoprion": [
@@ -1360,6 +1750,19 @@
    "licence": "CC BY 2.0",
    "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
    "page": "https://commons.wikimedia.org/wiki/File:Helicoprion_ferrieri_(fossil_shark_tooth_whorl)_(Skinner_Ranch_Formation,_Lower_Permian;_Dugout_Mountain,_Brewster_County,_Texas,_USA)_3_(15336310205).jpg"
+  },
+  {
+   "file": "helicoprion-helicoprion-bessonovi.webp",
+   "width": 590,
+   "height": 750,
+   "kind": "scene",
+   "caption": "*Helicoprion bessonowi* en pleine eau ; le corps est supposé",
+   "group": false,
+   "cutout": false,
+   "author": "Apokryltaros",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Helicoprion_bessonovi.jpg"
   }
  ],
  "Glossopteris": [
@@ -1414,6 +1817,32 @@
    "licence": "CC0",
    "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
    "page": "https://commons.wikimedia.org/wiki/File:Glossopteris_sp.,_seed_ferns,_Permian_-_Triassic_-_Houston_Museum_of_Natural_Science_-_DSC01765.JPG"
+  },
+  {
+   "file": "glossopteris-onder-karoo.webp",
+   "width": 960,
+   "height": 764,
+   "kind": "scene",
+   "caption": "Forêt de *Glossopteris* au bord d’un lac d’Afrique du Sud, vers 267 millions d’années",
+   "group": false,
+   "cutout": false,
+   "author": "Rosemary Prevec et al.",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Onder_Karoo.png"
+  },
+  {
+   "file": "glossopteris-thadeosaurus-colcanapi-life-restoration.webp",
+   "width": 935,
+   "height": 960,
+   "kind": "scene",
+   "caption": "Le reptile *Thadeosaurus* parmi des *Glossopteris*, à Madagascar, à la fin du Permien",
+   "group": false,
+   "cutout": true,
+   "author": "V. Buffa, N.-E. Jalil, J. Falconnet & P. Vincent",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Thadeosaurus_colcanapi_(life_restoration).jpg"
   }
  ],
  "Mesosaurus": [
@@ -1455,6 +1884,19 @@
    "licence": "CC BY 4.0",
    "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
    "page": "https://commons.wikimedia.org/wiki/File:WDC_-_Mesosaurus_tenuidens.jpg"
+  },
+  {
+   "file": "mesosaurus-mesosaurus-jwartwork.webp",
+   "width": 798,
+   "height": 599,
+   "kind": "scene",
+   "caption": "Deux *Mesosaurus* chassant ; les poissons sont supposés",
+   "group": false,
+   "cutout": false,
+   "author": "Joerim",
+   "licence": "domaine public",
+   "licenceUrl": null,
+   "page": "https://commons.wikimedia.org/wiki/File:Mesosaurus_JWArtwork.png"
   }
  ],
  "Diplocaulus": [
@@ -1514,7 +1956,7 @@
    "file": "diplocaulus-diplocaulus-vale21db.webp",
    "width": 685,
    "height": 960,
-   "kind": "reconstruction",
+   "kind": "scene",
    "caption": "*Diplocaulus* dans son milieu",
    "group": false,
    "cutout": false,
@@ -1576,6 +2018,32 @@
    "licence": "CC BY 2.0",
    "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
    "page": "https://commons.wikimedia.org/wiki/File:Edaphosaurus_boanerges_(fossil_reptile)_(Nocona_Formation,_Lower_Permian;_Archer_County,_Texas,_USA)_1.jpg"
+  },
+  {
+   "file": "edaphosaurus-edaph-boanerg2.webp",
+   "width": 960,
+   "height": 686,
+   "kind": "scene",
+   "caption": "*Edaphosaurus boanerges* au bord de l’eau",
+   "group": false,
+   "cutout": false,
+   "author": "Dmitry Bogdanov",
+   "licence": "CC BY 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Edaph_boanerg2.jpg"
+  },
+  {
+   "file": "edaphosaurus-edaphosaurus-pogonias.webp",
+   "width": 900,
+   "height": 600,
+   "kind": "scene",
+   "caption": "*Edaphosaurus pogonias* en terrain sec",
+   "group": false,
+   "cutout": false,
+   "author": "ДиБгд",
+   "licence": "domaine public",
+   "licenceUrl": null,
+   "page": "https://commons.wikimedia.org/wiki/File:Edaphosaurus_pogonias.jpg"
   }
  ],
  "Seymouria": [
@@ -1630,6 +2098,32 @@
    "licence": "CC BY-SA 3.0",
    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
    "page": "https://commons.wikimedia.org/wiki/File:Seymouria_baylorensis_skel_7.JPG"
+  },
+  {
+   "file": "seymouria-gfp-seymouria.webp",
+   "width": 960,
+   "height": 592,
+   "kind": "scene",
+   "caption": "*Seymouria* en sous-bois, modèle de musée",
+   "group": false,
+   "cutout": false,
+   "author": "Yinan Chen",
+   "licence": "domaine public",
+   "licenceUrl": "https://web.archive.org/web/20230926203737/https://creativecommons.org/licenses/publicdomain/",
+   "page": "https://commons.wikimedia.org/wiki/File:Gfp-seymouria.jpg"
+  },
+  {
+   "file": "seymouria-seymouria-model-wmnh.webp",
+   "width": 960,
+   "height": 720,
+   "kind": "scene",
+   "caption": "*Seymouria baylorensis* grandeur nature, Whiteside Museum, Texas",
+   "group": false,
+   "cutout": false,
+   "author": "Neil Pezzoni",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Seymouria_model_WMNH.jpg"
   }
  ],
  "Walchia": [
@@ -1684,6 +2178,32 @@
    "licence": "CC BY-SA 4.0",
    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
    "page": "https://commons.wikimedia.org/wiki/File:Walchia_sp_56.JPG"
+  },
+  {
+   "file": "walchia-tambach-formation-scene.webp",
+   "width": 960,
+   "height": 552,
+   "kind": "scene",
+   "caption": "Des *Walchia* dans la vallée de Tambach, en Allemagne, à la nuit tombée",
+   "group": false,
+   "cutout": false,
+   "author": "PaleoEquii",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Tambach_Formation_Scene.jpg"
+  },
+  {
+   "file": "walchia-ctenorhachis.webp",
+   "width": 960,
+   "height": 524,
+   "kind": "scene",
+   "caption": "Le synapside *Ctenorhachis* derrière des rameaux inspirés de *Walchia*",
+   "group": false,
+   "cutout": false,
+   "author": "Smokeybjb",
+   "licence": "CC BY-SA 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Ctenorhachis.jpg"
   }
  ],
  "Shenzhousia": [
@@ -1699,6 +2219,19 @@
    "licence": "CC BY-SA 4.0",
    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
    "page": "https://commons.wikimedia.org/wiki/File:Meganeura_monyi_type.jpg"
+  },
+  {
+   "file": "meganeura-wla-hmns-prehistoric-dragonfly.webp",
+   "width": 640,
+   "height": 960,
+   "kind": "scene",
+   "caption": "*Meganeura*, de la même famille, dans la végétation du Carbonifère, musée de Houston",
+   "group": true,
+   "cutout": false,
+   "author": "Wikipedia Loves Art participant \"The_Wookies\"",
+   "licence": "CC BY 2.5",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.5",
+   "page": "https://commons.wikimedia.org/wiki/File:WLA_hmns_Prehistoric_Dragonfly.jpg"
   }
  ],
  "Levipustula": [
@@ -1714,6 +2247,19 @@
    "licence": "CC BY 2.0",
    "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
    "page": "https://commons.wikimedia.org/wiki/File:Dictyoclostus_sp._(fossil_brachiopod)_(Byer_Sandstone,_Lower_Mississippian;_Chatham,_Ohio,_USA)_2.jpg"
+  },
+  {
+   "file": "levipustula-diorama-of-a-pennsylanian-seafloor-produ.webp",
+   "width": 960,
+   "height": 638,
+   "kind": "scene",
+   "caption": "Un brachiopode du même ordre et ses longues épines, diorama du musée Carnegie de Pittsburgh",
+   "group": true,
+   "cutout": false,
+   "author": "James St. John",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Diorama_of_a_Pennsylanian_seafloor_-_productid_brachiopod_(44728178215).jpg"
   }
  ],
  "Choristites": [
@@ -1742,6 +2288,19 @@
    "licence": "CC BY-SA 3.0",
    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
    "page": "https://commons.wikimedia.org/wiki/File:Neospirifer_dunbari_hinge.jpg"
+  },
+  {
+   "file": "choristites-diorama-of-a-permian-seafloor-rugose-cor.webp",
+   "width": 960,
+   "height": 638,
+   "kind": "scene",
+   "caption": "Fond marin du Permien ; parmi les coquilles, des brachiopodes du même ordre, musée Carnegie de Pittsburgh",
+   "group": true,
+   "cutout": false,
+   "author": "James St. John",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Diorama_of_a_Permian_seafloor_-_rugose_corals,_algae,_gastropod,_richthofenid_brachiopods,_spiriferid_brachiopods_(44980642714).jpg"
   }
  ],
  "Cancelloceras": [
@@ -1757,6 +2316,19 @@
    "licence": "CC BY-SA 4.0",
    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
    "page": "https://commons.wikimedia.org/wiki/File:Gastrioceras_carbonarius.jpg"
+  },
+  {
+   "file": "cancelloceras-ammonoid.webp",
+   "width": 650,
+   "height": 412,
+   "kind": "scene",
+   "caption": "Ammonoïdes peints par Heinrich Harder ; le genre n’est pas précisé",
+   "group": true,
+   "cutout": false,
+   "author": "Heinrich Harder (1858-1935)",
+   "licence": "domaine public",
+   "licenceUrl": null,
+   "page": "https://commons.wikimedia.org/wiki/File:Ammonoid.jpg"
   }
  ],
  "Agathiceras": [
@@ -1772,6 +2344,19 @@
    "licence": "CC BY-SA 3.0",
    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
    "page": "https://commons.wikimedia.org/wiki/File:Goniatites_multiliratus.jpg"
+  },
+  {
+   "file": "cancelloceras-ammonoid.webp",
+   "width": 650,
+   "height": 412,
+   "kind": "scene",
+   "caption": "Ammonoïdes peints par Heinrich Harder ; le genre n’est pas précisé",
+   "group": true,
+   "cutout": false,
+   "author": "Heinrich Harder (1858-1935)",
+   "licence": "domaine public",
+   "licenceUrl": null,
+   "page": "https://commons.wikimedia.org/wiki/File:Ammonoid.jpg"
   }
  ],
  "Jakutoproductus": [
@@ -1787,6 +2372,19 @@
    "licence": "CC BY-SA 3.0",
    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
    "page": "https://commons.wikimedia.org/wiki/File:Dictyoclostus_bassi_pedunculate_valve_CRF.jpeg"
+  },
+  {
+   "file": "jakutoproductus-diorama-of-a-permian-seafloor-productid-.webp",
+   "width": 960,
+   "height": 638,
+   "kind": "scene",
+   "caption": "Des brachiopodes du même ordre sur un fond marin du Permien, musée Carnegie de Pittsburgh",
+   "group": true,
+   "cutout": false,
+   "author": "James St. John",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Diorama_of_a_Permian_seafloor_-_productid_brachiopods,_rugose_coral,_richthofenid_brachiopods_2_(43887792690).jpg"
   }
  ],
  "Bandoproductus": [
@@ -1802,6 +2400,19 @@
    "licence": "CC0",
    "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
    "page": "https://commons.wikimedia.org/wiki/File:Productid_Permian_Texas.JPG"
+  },
+  {
+   "file": "jakutoproductus-diorama-of-a-permian-seafloor-productid-.webp",
+   "width": 960,
+   "height": 638,
+   "kind": "scene",
+   "caption": "Des brachiopodes du même ordre, couverts d’épines, musée Carnegie de Pittsburgh",
+   "group": true,
+   "cutout": false,
+   "author": "James St. John",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Diorama_of_a_Permian_seafloor_-_productid_brachiopods,_rugose_coral,_richthofenid_brachiopods_2_(43887792690).jpg"
   }
  ],
  "Polythecalis": [
@@ -1817,6 +2428,19 @@
    "licence": "CC BY-SA 4.0",
    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
    "page": "https://commons.wikimedia.org/wiki/File:Lithostrotion_UMMNH.jpg"
+  },
+  {
+   "file": "choristites-diorama-of-a-permian-seafloor-rugose-cor.webp",
+   "width": 960,
+   "height": 638,
+   "kind": "scene",
+   "caption": "Coraux rugueux du Permien, musée Carnegie de Pittsburgh ; ils sont solitaires, alors que *Polythecalis* vivait en colonie",
+   "group": true,
+   "cutout": false,
+   "author": "James St. John",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Diorama_of_a_Permian_seafloor_-_rugose_corals,_algae,_gastropod,_richthofenid_brachiopods,_spiriferid_brachiopods_(44980642714).jpg"
   }
  ],
  "Lobatannularia": [
@@ -1832,6 +2456,34 @@
    "licence": "CC BY-SA 3.0",
    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
    "page": "https://commons.wikimedia.org/wiki/File:Annularia_stellata.jpg"
+  },
+  {
+   "file": "lobatannularia-diorama-of-a-permian-forest-sphenophyte-.webp",
+   "width": 638,
+   "height": 960,
+   "kind": "scene",
+   "caption": "Des prêles géantes dans une forêt du Permien, musée Carnegie de Pittsburgh ; le genre n’est pas précisé",
+   "group": true,
+   "cutout": false,
+   "author": "James St. John",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Diorama_of_a_Permian_forest_-_sphenophyte_trees_(44977848974).jpg"
+  }
+ ],
+ "Gangamopteris": [
+  {
+   "file": "glossopteris-onder-karoo.webp",
+   "width": 960,
+   "height": 764,
+   "kind": "scene",
+   "caption": "Forêt de *Glossopteris*, du même groupe, au bord d’un lac d’Afrique du Sud, vers 267 millions d’années",
+   "group": true,
+   "cutout": false,
+   "author": "Rosemary Prevec et al.",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Onder_Karoo.png"
   }
  ]
 }

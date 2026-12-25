@@ -3,7 +3,7 @@ import type { Taxon } from '../../data/taxa'
 import { useStore } from '../../store'
 import { LEAVES, Leaf } from '../figures'
 import { fr, plural } from '../format'
-import { KIND, PICTURES, Thumb } from '../pictures'
+import { KIND, portrait, Thumb } from '../pictures'
 
 export interface Specimen {
   taxon: Taxon
@@ -15,7 +15,7 @@ export interface Specimen {
 
 function Plate({ taxon, era, sites, total }: Specimen) {
   const open = useStore((s) => s.open)
-  const picture = PICTURES[taxon.genus]?.[0]
+  const picture = portrait(taxon.genus)
   const note = picture?.group
     ? 'Image du groupe'
     : picture?.kind === 'reconstruction'

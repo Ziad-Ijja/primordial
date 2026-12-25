@@ -118,8 +118,8 @@ export function Sources() {
           <h3 className="mt-7">Images des organismes</h3>
           <p className="mt-1">
             Elles viennent de Wikimedia Commons et sont toutes sous licence libre. Chaque légende dit s’il
-            s’agit d’un fossile ou d’une reconstitution. Les couleurs des reconstitutions sont presque
-            toujours supposées.
+            s’agit d’un fossile, d’une reconstitution ou d’une vue d’artiste. Les couleurs des reconstitutions
+            sont presque toujours supposées. Les vues d’artiste imaginent aussi le décor et les comportements.
           </p>
           <ul className="mt-2 text-sm">
             {PHOTOGRAPHED.map(([genus, list]) => (

@@ -6,8 +6,11 @@ export interface Picture {
   file: string
   width: number
   height: number
-  /** A fossil is evidence; a reconstruction is an interpretation, and always announced as one. */
-  kind: 'fossil' | 'reconstruction'
+  /**
+   * A fossil is evidence; a reconstruction is an interpretation, and always announced as one. A scene goes
+   * further: it imagines the surroundings and the behaviour.
+   */
+  kind: 'fossil' | 'reconstruction' | 'scene'
   /** Latin names stand between asterisks. */
   caption: string
   /** Not the genus itself: a relative, or a specimen named no further than the group. */
@@ -21,17 +24,33 @@ export interface Picture {
 }
 export const PICTURES = pictures as unknown as Record<string, Picture[]>
 
-export const KIND = { fossil: 'Fossile', reconstruction: 'Reconstitution' }
+/** The picture that stands for a genus. Scenes never do: the subject may be small, or one among others. */
+export const portrait = (genus: string) => PICTURES[genus]?.find((p) => p.kind !== 'scene')
+
+export const KIND = { fossil: 'Fossile', reconstruction: 'Reconstitution', scene: 'Vue d’artiste' }
 
 const url = (file: string, small?: boolean) =>
   `${import.meta.env.BASE_URL}life/photos/${small ? 'small/' : ''}${file}`
 
-/** Fills its frame; the whole image is in the viewer. Tall ones keep their upper part, where the head is. */
-export function Thumb({ picture: p, className }: { picture: Picture; className?: string }) {
+/**
+ * Fills its frame; the whole image is in the viewer. Tall ones keep their upper part, where the head is.
+ * `large` takes the full file, at its own proportions if no frame is given.
+ */
+export function Thumb({
+  picture: p,
+  large,
+  className,
+}: {
+  picture: Picture
+  large?: boolean
+  className?: string
+}) {
   const fit = p.cutout ? 'object-contain mix-blend-multiply' : 'bg-plate object-cover'
   return (
     <img
-      src={url(p.file, true)}
+      src={url(p.file, !large)}
+      width={p.width}
+      height={p.height}
       alt=""
       loading="lazy"
       decoding="async"

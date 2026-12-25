@@ -6,7 +6,7 @@ import type { Taxon } from '../../data/taxa'
 import { useStore } from '../../store'
 import { LEAVES, Leaf } from '../figures'
 import { fr, plural } from '../format'
-import { Caption, Label, PICTURES, type Picture, Thumb, Viewer, Whole } from '../pictures'
+import { Caption, Label, PICTURES, type Picture, portrait, Thumb, Viewer, Whole } from '../pictures'
 import { Prose } from './Prose'
 import { BAR_ROW, Bar, Fact, Facts, References, Remark } from './parts'
 import type { View } from './view'
@@ -38,23 +38,54 @@ function Opening({ picture, onOpen }: { picture: Picture; onOpen: () => void }) 
   )
 }
 
-function Gallery({ pictures, onOpen }: { pictures: Picture[]; onOpen: (at: number) => void }) {
-  if (pictures.length < 2) return null
+type Open = (picture: Picture) => void
+
+function Figure({ picture, onOpen, large }: { picture: Picture; onOpen: Open; large?: boolean }) {
+  return (
+    <li>
+      <button type="button" onClick={() => onOpen(picture)} className="group block w-full text-left">
+        <Thumb
+          picture={picture}
+          large={large}
+          className={large ? 'h-auto max-h-96 w-auto max-w-full' : 'aspect-4/3 w-full'}
+        />
+        <span className="mt-1.5 block text-[0.8125rem] leading-snug text-pretty text-soft group-hover:text-ink">
+          <Label picture={picture} />
+        </span>
+      </button>
+    </li>
+  )
+}
+
+/** Artists' views, large, then the evidence and what is drawn from it. */
+function Gallery({ scenes, others, onOpen }: { scenes: Picture[]; others: Picture[]; onOpen: Open }) {
+  if (scenes.length + others.length < 2 && !scenes.length) return null
   return (
     <>
       <h2 className="mt-9">Galerie</h2>
-      <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-5">
-        {pictures.map((p, i) => (
-          <li key={p.file}>
-            <button type="button" onClick={() => onOpen(i)} className="group block w-full text-left">
-              <Thumb picture={p} className="aspect-4/3 w-full" />
-              <span className="mt-1.5 block text-[0.8125rem] leading-snug text-pretty text-soft group-hover:text-ink">
-                <Label picture={p} />
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
+      {scenes.length > 0 && (
+        <>
+          <h3 className="mt-3">Vues d’artiste</h3>
+          <p className="mt-1 text-[0.8125rem] text-pretty text-soft">
+            Le décor, les couleurs et les comportements sont imaginés par leurs auteurs.
+          </p>
+          <ul className="mt-3 grid gap-y-5">
+            {scenes.map((p) => (
+              <Figure key={p.file} picture={p} onOpen={onOpen} large />
+            ))}
+          </ul>
+        </>
+      )}
+      {others.length > 0 && (
+        <>
+          {scenes.length > 0 && <h3 className="mt-7">Fossiles et reconstitutions</h3>}
+          <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-5">
+            {others.map((p) => (
+              <Figure key={p.file} picture={p} onOpen={onOpen} />
+            ))}
+          </ul>
+        </>
+      )}
     </>
   )
 }
@@ -105,11 +136,16 @@ function Distribution({ era, record }: { era: Era; record: Fossil }) {
 
 function Record({ era, taxon, record }: { era: Era; taxon: Taxon; record: Fossil }) {
   const [viewed, setViewed] = useState<number | null>(null)
-  const pictures = PICTURES[taxon.genus] ?? []
-  const [first] = pictures
+  const all = PICTURES[taxon.genus] ?? []
+  const scenes = all.filter((p) => p.kind === 'scene')
+  const others = all.filter((p) => p.kind !== 'scene')
+  // The viewer goes through them in the order of the page.
+  const pictures = [...scenes, ...others]
+  const view: Open = (p) => setViewed(pictures.indexOf(p))
+  const first = portrait(taxon.genus)
   return (
     <>
-      {first ? <Opening picture={first} onOpen={() => setViewed(0)} /> : <Drawing genus={taxon.genus} />}
+      {first ? <Opening picture={first} onOpen={() => view(first)} /> : <Drawing genus={taxon.genus} />}
       <p className="text-base text-pretty">
         <Prose>{taxon.text}</Prose>
       </p>
@@ -132,7 +168,7 @@ function Record({ era, taxon, record }: { era: Era; taxon: Taxon; record: Fossil
         </Facts>
       </div>
       <Distribution era={era} record={record} />
-      <Gallery pictures={pictures} onOpen={setViewed} />
+      <Gallery scenes={scenes} others={others} onOpen={view} />
       <References links={referencesOf(taxon.genus)} />
       <p className="mt-6 text-[0.8125rem] text-pretty text-soft">Texte : {taxon.source}.</p>
       {viewed !== null && (

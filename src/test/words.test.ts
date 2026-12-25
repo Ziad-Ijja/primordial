@@ -7,7 +7,7 @@ import { REGION_TEXTS } from '../data/regions'
 import { TAXA } from '../data/taxa'
 import { parse } from '../route'
 import { termsOf, type Word, words } from '../ui/catalogue/words'
-import { PICTURES } from '../ui/pictures'
+import { PICTURES, portrait } from '../ui/pictures'
 
 const at = (era: EraId, region: string | null = null, taxon: string | null = null) => ({
   era,
@@ -99,4 +99,10 @@ it('credits every picture, all under a licence that allows reuse, and ships the 
       for (const dir of ['', 'small/']) expect(existsSync(`public/life/photos/${dir}${p.file}`)).toBe(true)
     }
   }
+})
+
+it('never lets a scene stand for a genus', () => {
+  for (const genus of Object.keys(PICTURES)) expect(portrait(genus)?.kind).not.toBe('scene')
+  // Only scenes exist for this one: its record opens on the diagram of a leaf.
+  expect(portrait('Gangamopteris')).toBeUndefined()
 })
