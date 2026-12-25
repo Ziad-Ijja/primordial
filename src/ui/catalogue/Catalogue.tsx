@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { GLOSSARY } from '../../data/glossary'
 import { TAXA } from '../../data/taxa'
 import { regionOf } from '../../route'
 import { useStore } from '../../store'
@@ -7,12 +8,13 @@ import { eraView } from './eraView'
 import { regionView } from './regionView'
 import { Trail } from './Trail'
 import { taxonView } from './taxonView'
+import { termView } from './termView'
 import type { View } from './view'
 
 /** Width from which the catalogue stands beside the globe; same as Tailwind's `lg`. */
 const WIDE = 1024
 
-/** The record that matches the place in the navigation: a period, a continent or a genus. */
+/** The record that matches the place in the navigation: a period, a continent, a genus or a word. */
 function useView(): View {
   const era = useStore((s) => s.era)
   const region = regionOf(
@@ -21,13 +23,16 @@ function useView(): View {
   )
   const genus = useStore((s) => s.taxon)
   const taxon = TAXA[era].find((t) => t.genus === genus)
+  const word = useStore((s) => s.term)
+  const term = GLOSSARY.find((t) => t.id === word)
+  if (term) return termView(era, term)
   if (taxon) return taxonView(era, taxon)
   return region ? regionView(era, region) : eraView(era)
 }
 
 export function Catalogue() {
   const view = useView()
-  const place = useStore((s) => [s.era, s.region, s.taxon].filter(Boolean).join('/'))
+  const place = useStore((s) => [s.era, s.region, s.taxon, s.term].filter(Boolean).join('/'))
   const [read, setRead] = useState<Partial<Record<View['level'], string>>>({})
   const chapter = view.chapters.find((c) => c.id === read[view.level]) ?? view.chapters[0]
   const tabbed = view.chapters.length > 1

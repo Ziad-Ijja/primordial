@@ -5,7 +5,8 @@ import { boundsOf } from '../../data/timescale'
 import { useStore } from '../../store'
 import { Shape } from '../figures'
 import { fr, million } from '../format'
-import { Plates } from './Plates'
+import { Kingdoms } from './Plates'
+import { Prose } from './Prose'
 import { Remark } from './parts'
 import type { View } from './view'
 
@@ -57,12 +58,16 @@ function Overview({ era }: { era: Era }) {
       <h2>{era.title}</h2>
       {era.text.map((p) => (
         <p key={p} className="mt-3 text-pretty">
-          {p}
+          <Prose>{p}</Prose>
         </p>
       ))}
       <ThenAndNow era={era} />
-      <Remark label="Simulé">Climat et atmosphère sont simulés, pas mesurés. {era.oxygenNote}</Remark>
-      <Remark label="Incertain">{era.caveat}</Remark>
+      <Remark label="Simulé">
+        La température, l’oxygène et le CO₂ viennent de modèles publiés. {era.oxygenNote}
+      </Remark>
+      <Remark label="Incertain">
+        <Prose>{era.caveat}</Prose>
+      </Remark>
     </>
   )
 }
@@ -116,12 +121,13 @@ function Organisms({ era }: { era: Era }) {
   return (
     <>
       <p className="text-pretty text-soft">
-        Chaque fiche montre sur le globe où les fossiles ont été trouvés. Les silhouettes ne sont pas à la
-        même échelle.
+        Chaque fiche montre sur le globe où les fossiles ont été trouvés. Les images ne sont pas à la même
+        échelle.
       </p>
-      <Plates
+      <Kingdoms
         specimens={TAXA[era.id].map((taxon) => ({
           taxon,
+          era: era.id,
           sites: era.data.fossils[taxon.genus]?.sites.length ?? 0,
         }))}
       />

@@ -10,12 +10,12 @@ export interface Chapter {
 }
 
 /**
- * What the catalogue shows for one level of the navigation (time, place, organism). A new level is one more
+ * What the catalogue shows for one level of the navigation (time, place, organism, word). A new level is one more
  * function returning a View; new content is one more chapter. The shell in Catalogue.tsx does not change.
  */
 export interface View {
   /** The chapter being read is remembered per level, so that two continents can be compared on the same one. */
-  level: 'era' | 'region' | 'taxon'
+  level: 'era' | 'region' | 'taxon' | 'term'
   title: string
   /** Names of genera are set in italics. */
   genus?: boolean

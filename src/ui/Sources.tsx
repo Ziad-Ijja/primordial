@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { RELIEF_EXAGGERATION } from '../globe/exaggeration'
-import { CREDITS, licenceName } from './figures'
+import { PICTURES } from './pictures'
 
 const DATA = [
   {
@@ -46,7 +46,7 @@ const DATA = [
   },
 ]
 
-const DRAWINGS = Object.entries(CREDITS).filter(([, c]) => c.page)
+const PHOTOGRAPHED = Object.entries(PICTURES).filter(([, list]) => list.length)
 
 export function Sources() {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -115,22 +115,32 @@ export function Sources() {
               méridien et jusqu’à 9° des pôles.
             </li>
           </ul>
-          <h3 className="mt-7">Silhouettes</h3>
+          <h3 className="mt-7">Images des organismes</h3>
           <p className="mt-1">
-            Dessins libres du projet PhyloPic, recolorés. Les feuilles de Glossopteris, Gangamopteris et
-            Rufloria et le rameau de Walchia sont des schémas faits pour ce site. Un genre sans image fiable
-            n’en a pas.
+            Elles viennent de Wikimedia Commons et sont toutes sous licence libre. Chaque légende dit s’il
+            s’agit d’un fossile ou d’une reconstitution. Les couleurs des reconstitutions sont presque
+            toujours supposées.
           </p>
-          <ul className="mt-2 text-sm sm:columns-2">
-            {DRAWINGS.map(([genus, c]) => (
-              <li key={genus} className="break-inside-avoid py-0.5">
+          <ul className="mt-2 text-sm">
+            {PHOTOGRAPHED.map(([genus, list]) => (
+              <li key={genus} className="py-0.5">
                 <i className="genus text-base">{genus}</i> :{' '}
-                <a href={c.page ?? ''} target="_blank" rel="noreferrer" className="link">
-                  {c.author ?? 'auteur non précisé'}, {licenceName(c.licence ?? '')}
-                </a>
+                {list.map((p, i) => (
+                  <span key={p.file}>
+                    {i > 0 && ' ; '}
+                    <a href={p.page} target="_blank" rel="noreferrer" className="link">
+                      {p.author}
+                    </a>
+                    , {p.licence}
+                  </span>
+                ))}
               </li>
             ))}
           </ul>
+          <p className="mt-3">
+            Quand un genre n’a pas d’image libre, on montre un proche parent, nommé dans la légende, ou le
+            schéma d’une feuille dessiné pour ce site.
+          </p>
           <button
             type="button"
             onClick={() => dialog.current?.close()}

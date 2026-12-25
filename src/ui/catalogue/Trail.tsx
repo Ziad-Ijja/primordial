@@ -3,20 +3,22 @@ import { REGION_TEXTS } from '../../data/regions'
 import { useStore } from '../../store'
 import { Sources } from '../Sources'
 
-/** Where the visitor stands, from time to organism. Each step above the current one leads back to it. */
+/** Where the visitor stands, from time to organism, then the word being looked up. Each step above the current one leads back to it. */
 export function Trail() {
   const era = useStore((s) => s.era)
   const region = useStore((s) => s.region)
   const taxon = useStore((s) => s.taxon)
+  const term = useStore((s) => s.term)
   const open = useStore((s) => s.open)
   const above = [
-    (region || taxon) && { name: eraById(era).name, to: { region: null, taxon: null } },
-    region && taxon && { name: REGION_TEXTS[era][region]?.name ?? region, to: { taxon: null } },
+    (region || taxon || term) && { name: eraById(era).name, to: { region: null, taxon: null } },
+    region && (taxon || term) && { name: REGION_TEXTS[era][region]?.name ?? region, to: { taxon: null } },
+    taxon && term && { name: taxon, to: {} },
   ].filter((s) => !!s)
   return (
-    <div className="flex h-12 items-center justify-between gap-3 border-b border-rule bg-paper px-7 text-sm lg:sticky lg:top-0 lg:z-20">
+    <div className="flex min-h-12 items-center justify-between gap-3 border-b border-rule bg-paper px-7 text-sm lg:sticky lg:top-0 lg:z-20">
       <nav aria-label="Fil de navigation" className="min-w-0">
-        <ol className="flex items-center whitespace-nowrap">
+        <ol className="flex flex-wrap items-center whitespace-nowrap">
           <li className="font-serif text-lg leading-none">Primordial</li>
           {above.map((step) => (
             <li key={step.name} className="flex items-center">

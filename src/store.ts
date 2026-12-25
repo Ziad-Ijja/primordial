@@ -16,12 +16,15 @@ interface State extends Place {
   seaLevel: number
   error: string | null
   set: (patch: Partial<Omit<State, 'set' | 'open' | keyof Place>>) => void
-  /** Moves to another sheet. Each one has its own address, so the browser's Back button works. */
+  /**
+   * Moves to another record. Each one has its own address, so the browser's Back button works.
+   * A notice closes on any move that does not name it.
+   */
   open: (to: Partial<Place>) => void
 }
 
 export const useStore = create<State>((set, get) => ({
-  ...(parse(location.hash) ?? { era: 'permian', region: null, taxon: null }),
+  ...(parse(location.hash) ?? { era: 'permian', region: null, taxon: null, term: null }),
   shown: null,
   hovered: null,
   clouds: true,
@@ -34,8 +37,9 @@ export const useStore = create<State>((set, get) => ({
   set: (patch) => set(patch),
   open: (to) => {
     const s = get()
-    const next: Place = to.era && to.era !== s.era ? { region: null, taxon: null, era: to.era } : s
-    const place = { era: next.era, region: next.region, taxon: next.taxon, ...to }
+    const next: Place =
+      to.era && to.era !== s.era ? { region: null, taxon: null, term: null, era: to.era } : s
+    const place = { era: next.era, region: next.region, taxon: next.taxon, term: null, ...to }
     if (format(place) === format(s)) return
     history.pushState(null, '', format(place))
     set({ ...place, hovered: null, error: null })

@@ -1,33 +1,61 @@
+import { useState } from 'react'
 import { type Era, eraById, type Fossil } from '../../data/eras'
+import { referencesOf } from '../../data/references'
 import { REGION_TEXTS } from '../../data/regions'
 import type { Taxon } from '../../data/taxa'
 import { useStore } from '../../store'
-import { CREDITS, licenceName, Silhouette } from '../figures'
+import { LEAVES, Leaf } from '../figures'
 import { fr, plural } from '../format'
-import { BAR_ROW, Bar, Fact, Facts, Remark } from './parts'
+import { Caption, Label, PICTURES, type Picture, Thumb, Viewer, Whole } from '../pictures'
+import { Prose } from './Prose'
+import { BAR_ROW, Bar, Fact, Facts, References, Remark } from './parts'
 import type { View } from './view'
 
+/** Shown when no free photograph or reconstruction exists. */
 function Drawing({ genus }: { genus: string }) {
-  const credit = CREDITS[genus]
-  if (!credit) return null
+  if (!LEAVES.includes(genus)) return null
   return (
     <figure className="mb-6">
       <div className="bg-plate px-6 py-7">
-        <Silhouette genus={genus} className="h-44 w-full text-slate" />
+        <Leaf genus={genus} className="h-44 w-full text-earth" />
       </div>
-      <figcaption className="mt-2 text-[0.8125rem] text-soft">
-        {credit.page ? (
-          <>
-            {credit.kin ? `Dessin : ${credit.kin}. ` : 'Silhouette. '}
-            <a href={credit.page} target="_blank" rel="noreferrer" className="link">
-              {credit.author ?? 'Auteur non précisé'}, {licenceName(credit.licence ?? '')}
-            </a>
-          </>
-        ) : (
-          'Schéma simplifié d’une feuille ou d’un rameau.'
-        )}
+      <figcaption className="mt-2 text-[0.8125rem] text-soft">Schéma simplifié d’une feuille.</figcaption>
+    </figure>
+  )
+}
+
+/** The picture that opens the record. */
+function Opening({ picture, onOpen }: { picture: Picture; onOpen: () => void }) {
+  return (
+    <figure className="mb-6">
+      <button type="button" onClick={onOpen} aria-label="Agrandir l’image" className="block">
+        <Whole picture={picture} className="max-h-[26rem]" />
+      </button>
+      <figcaption className="mt-2 text-[0.8125rem] text-pretty text-soft">
+        <Caption picture={picture} />
       </figcaption>
     </figure>
+  )
+}
+
+function Gallery({ pictures, onOpen }: { pictures: Picture[]; onOpen: (at: number) => void }) {
+  if (pictures.length < 2) return null
+  return (
+    <>
+      <h2 className="mt-9">Galerie</h2>
+      <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-5">
+        {pictures.map((p, i) => (
+          <li key={p.file}>
+            <button type="button" onClick={() => onOpen(i)} className="group block w-full text-left">
+              <Thumb picture={p} className="aspect-4/3 w-full" />
+              <span className="mt-1.5 block text-[0.8125rem] leading-snug text-pretty text-soft group-hover:text-ink">
+                <Label picture={p} />
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </>
   )
 }
 
@@ -76,23 +104,40 @@ function Distribution({ era, record }: { era: Era; record: Fossil }) {
 }
 
 function Record({ era, taxon, record }: { era: Era; taxon: Taxon; record: Fossil }) {
+  const [viewed, setViewed] = useState<number | null>(null)
+  const pictures = PICTURES[taxon.genus] ?? []
+  const [first] = pictures
   return (
     <>
-      <Drawing genus={taxon.genus} />
-      <p className="text-base text-pretty">{taxon.text}</p>
-      {taxon.debate && <Remark label="En débat">{taxon.debate}</Remark>}
+      {first ? <Opening picture={first} onOpen={() => setViewed(0)} /> : <Drawing genus={taxon.genus} />}
+      <p className="text-base text-pretty">
+        <Prose>{taxon.text}</Prose>
+      </p>
+      {taxon.debate && (
+        <Remark label="En débat">
+          <Prose>{taxon.debate}</Prose>
+        </Remark>
+      )}
       <div className="mt-6">
         <Facts>
-          <Fact name="Groupe" value={taxon.group} />
+          <Fact name="Groupe" value={<Prose>{taxon.group}</Prose>} />
           {taxon.size && <Fact name="Taille" value={taxon.size.replace(/(\d) (?=c?m\b)/g, '$1\u00a0')} />}
           <Fact name="Fossiles pris en compte" value={era.fossilAges} />
           {record.attribution && (
-            <Fact name="Genre nommé par" value={record.attribution.replace(/[()]/g, '')} />
+            <Fact
+              name="Genre nommé par"
+              value={record.attribution.replace(/[()]/g, '').replace(' and ', ' et ')}
+            />
           )}
         </Facts>
       </div>
       <Distribution era={era} record={record} />
+      <Gallery pictures={pictures} onOpen={setViewed} />
+      <References links={referencesOf(taxon.genus)} />
       <p className="mt-6 text-[0.8125rem] text-pretty text-soft">Texte : {taxon.source}.</p>
+      {viewed !== null && (
+        <Viewer pictures={pictures} at={viewed} onMove={setViewed} onClose={() => setViewed(null)} />
+      )}
     </>
   )
 }

@@ -1,0 +1,281 @@
+{
+ "Anomalocaris": {
+  "pbdb": 7370,
+  "wiki": {
+   "lang": "fr",
+   "page": "Anomalocaris"
+  }
+ },
+ "Opabinia": {
+  "pbdb": 7377,
+  "wiki": {
+   "lang": "fr",
+   "page": "Opabinia"
+  }
+ },
+ "Hallucigenia": {
+  "pbdb": 18884,
+  "wiki": {
+   "lang": "fr",
+   "page": "Hallucigenia"
+  }
+ },
+ "Marrella": {
+  "pbdb": 19043,
+  "wiki": {
+   "lang": "fr",
+   "page": "Marrella splendens"
+  }
+ },
+ "Pikaia": {
+  "pbdb": 34105,
+  "wiki": {
+   "lang": "fr",
+   "page": "Pikaia"
+  }
+ },
+ "Olenoides": {
+  "pbdb": 19629,
+  "wiki": {
+   "lang": "fr",
+   "page": "Olenoides"
+  }
+ },
+ "Olenellus": {
+  "pbdb": 19149,
+  "wiki": {
+   "lang": "fr",
+   "page": "Olenellus"
+  }
+ },
+ "Paradoxides": {
+  "pbdb": 19422,
+  "wiki": {
+   "lang": "fr",
+   "page": "Paradoxides"
+  }
+ },
+ "Redlichia": {
+  "pbdb": 19442,
+  "wiki": {
+   "lang": "fr",
+   "page": "Redlichia"
+  }
+ },
+ "Agnostus": {
+  "pbdb": 19176,
+  "wiki": {
+   "lang": "fr",
+   "page": "Agnostus"
+  }
+ },
+ "Blackwelderia": {
+  "pbdb": 19782,
+  "wiki": null
+ },
+ "Naraoia": {
+  "pbdb": 19104,
+  "wiki": {
+   "lang": "fr",
+   "page": "Naraoia"
+  }
+ },
+ "Haikouichthys": {
+  "pbdb": 91608,
+  "wiki": {
+   "lang": "fr",
+   "page": "Haikouichthys (genre)"
+  }
+ },
+ "Archaeocyathus": {
+  "pbdb": 4439,
+  "wiki": {
+   "lang": "en",
+   "page": "Archaeocyathus"
+  }
+ },
+ "Epiphyton": {
+  "pbdb": 84255,
+  "wiki": null
+ },
+ "Meganeura": {
+  "pbdb": 175803,
+  "wiki": {
+   "lang": "fr",
+   "page": "Meganeura"
+  }
+ },
+ "Arthropleura": {
+  "pbdb": 238291,
+  "wiki": {
+   "lang": "fr",
+   "page": "Arthropleura"
+  }
+ },
+ "Lepidodendron": {
+  "pbdb": 125629,
+  "wiki": {
+   "lang": "fr",
+   "page": "Lepidodendron"
+  }
+ },
+ "Hylonomus": {
+  "pbdb": 37492,
+  "wiki": {
+   "lang": "fr",
+   "page": "Hylonomus"
+  }
+ },
+ "Edestus": {
+  "pbdb": 34453,
+  "wiki": {
+   "lang": "fr",
+   "page": "Edestus"
+  }
+ },
+ "Tullimonstrum": {
+  "pbdb": 7620,
+  "wiki": {
+   "lang": "fr",
+   "page": "Tullimonstrum gregarium"
+  }
+ },
+ "Shenzhousia": {
+  "pbdb": 175717,
+  "wiki": null
+ },
+ "Levipustula": {
+  "pbdb": 27566,
+  "wiki": null
+ },
+ "Choristites": {
+  "pbdb": 29172,
+  "wiki": null
+ },
+ "Cancelloceras": {
+  "pbdb": 13652,
+  "wiki": {
+   "lang": "en",
+   "page": "Cancelloceras"
+  }
+ },
+ "Calamites": {
+  "pbdb": 125728,
+  "wiki": {
+   "lang": "fr",
+   "page": "Calamites"
+  }
+ },
+ "Cordaites": {
+  "pbdb": 125753,
+  "wiki": {
+   "lang": "fr",
+   "page": "Cordaites"
+  }
+ },
+ "Angaropteridium": {
+  "pbdb": 404078,
+  "wiki": null
+ },
+ "Dimetrodon": {
+  "pbdb": 38904,
+  "wiki": {
+   "lang": "fr",
+   "page": "Dimetrodon"
+  }
+ },
+ "Eryops": {
+  "pbdb": 37011,
+  "wiki": {
+   "lang": "fr",
+   "page": "Eryops"
+  }
+ },
+ "Helicoprion": {
+  "pbdb": 34459,
+  "wiki": {
+   "lang": "fr",
+   "page": "Helicoprion"
+  }
+ },
+ "Glossopteris": {
+  "pbdb": 157151,
+  "wiki": {
+   "lang": "en",
+   "page": "Glossopteris"
+  }
+ },
+ "Mesosaurus": {
+  "pbdb": 36324,
+  "wiki": {
+   "lang": "fr",
+   "page": "Mesosaurus"
+  }
+ },
+ "Diplocaulus": {
+  "pbdb": 37264,
+  "wiki": {
+   "lang": "fr",
+   "page": "Diplocaulus"
+  }
+ },
+ "Edaphosaurus": {
+  "pbdb": 38911,
+  "wiki": {
+   "lang": "fr",
+   "page": "Edaphosaurus"
+  }
+ },
+ "Seymouria": {
+  "pbdb": 359591,
+  "wiki": {
+   "lang": "fr",
+   "page": "Seymouria"
+  }
+ },
+ "Eurydesma": {
+  "pbdb": 16650,
+  "wiki": null
+ },
+ "Agathiceras": {
+  "pbdb": 13608,
+  "wiki": {
+   "lang": "en",
+   "page": "Agathiceras"
+  }
+ },
+ "Jakutoproductus": {
+  "pbdb": 27487,
+  "wiki": null
+ },
+ "Bandoproductus": {
+  "pbdb": 27143,
+  "wiki": null
+ },
+ "Polythecalis": {
+  "pbdb": 5794,
+  "wiki": null
+ },
+ "Gangamopteris": {
+  "pbdb": 408669,
+  "wiki": {
+   "lang": "en",
+   "page": "Gangamopteris"
+  }
+ },
+ "Walchia": {
+  "pbdb": 389061,
+  "wiki": {
+   "lang": "en",
+   "page": "Walchia"
+  }
+ },
+ "Rufloria": {
+  "pbdb": 157268,
+  "wiki": null
+ },
+ "Lobatannularia": {
+  "pbdb": 404563,
+  "wiki": null
+ }
+}

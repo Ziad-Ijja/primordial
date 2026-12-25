@@ -110,6 +110,17 @@
   text-decoration-thickness: 1px;
   text-underline-offset: 0.22em;
 }
+/* A scientific word or a name in a text: a dotted line, lighter than the links that leave the site. */
+.word {
+  text-decoration: underline dotted;
+  text-decoration-color: var(--color-sage);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.24em;
+}
+.word:hover {
+  color: var(--color-sage);
+  text-decoration-style: solid;
+}
 .link:hover {
   text-decoration-color: currentColor;
 }
@@ -183,7 +194,7 @@
   outline-offset: -2px;
 }
 
-.silhouette {
+.leaf {
   display: block;
   background: currentColor;
   mask: var(--image) center / contain no-repeat;

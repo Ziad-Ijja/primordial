@@ -13,6 +13,25 @@ export function Remark({ label, children }: { label: string; children: ReactNode
   )
 }
 
+/** Sites to go further. They open beside the atlas, which keeps its place. */
+export function References({ links }: { links: { name: string; url: string }[] }) {
+  if (!links.length) return null
+  return (
+    <div className="mt-6 grid grid-cols-[5.5rem_1fr] gap-x-4 border-t border-rule pt-2.5 text-sm">
+      <p className="font-semibold text-sage">Références</p>
+      <ul className="space-y-1">
+        {links.map((l) => (
+          <li key={l.url}>
+            <a href={l.url} target="_blank" rel="noreferrer" className="link">
+              {l.name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 export function Facts({ children }: { children: ReactNode }) {
   return <dl className="mt-3">{children}</dl>
 }

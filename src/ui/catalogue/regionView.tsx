@@ -1,10 +1,12 @@
 import { type Era, eraById, type Region } from '../../data/eras'
+import { referencesOfRegion } from '../../data/references'
 import { REGION_TEXTS, type RegionText } from '../../data/regions'
 import { TAXA } from '../../data/taxa'
 import { LatitudeChart, Shape, TodayMap } from '../figures'
 import { compare, fr, latitude, million, plural } from '../format'
-import { Plates } from './Plates'
-import { BAR_ROW, Bar, Fact, Facts, Remark } from './parts'
+import { Kingdoms } from './Plates'
+import { Prose } from './Prose'
+import { BAR_ROW, Bar, Fact, Facts, References, Remark } from './parts'
 import type { View } from './view'
 
 interface Props {
@@ -55,9 +57,16 @@ function Overview(props: Props) {
   const { text } = props
   return (
     <>
-      <p className="text-base text-pretty">{text.text}</p>
-      {text.note && <Remark label="À savoir">{text.note}</Remark>}
+      <p className="text-base text-pretty">
+        <Prose>{text.text}</Prose>
+      </p>
+      {text.note && (
+        <Remark label="À savoir">
+          <Prose>{text.note}</Prose>
+        </Remark>
+      )}
       <Today {...props} />
+      <References links={referencesOfRegion(props.region.id)} />
       <p className="mt-6 text-[0.8125rem] text-soft">Texte : {text.source}.</p>
     </>
   )
@@ -125,7 +134,7 @@ function Climate({ region: { climate: c, drowned } }: Props) {
         {c.icePercent > 0 && <Fact name="Surface sous la glace" value={`${fr(c.icePercent)}\u00a0%`} />}
       </Facts>
       <Remark label="Simulé">
-        Ces valeurs viennent d’une simulation climatique publiée, pas de mesures.
+        Ces valeurs viennent d’une simulation climatique publiée.
         {drowned && ' Elles sont calculées au-dessus du plateau, faute de terre émergée.'}
       </Remark>
     </>
@@ -142,8 +151,12 @@ function Reported({ title, rows }: { title: string; rows: Region['record']['anim
         {rows.map((r) => (
           <li key={r.genus} className={`${BAR_ROW} border-t border-rule py-1.5`}>
             <span className="leading-tight">
-              <i className="genus text-[1.0625rem]">{r.genus}</i>
-              <span className="block text-[0.8125rem] text-soft">{r.group}</span>
+              <span className="genus text-[1.0625rem]">
+                <Prose>{r.genus}</Prose>
+              </span>
+              <span className="block text-[0.8125rem] text-soft">
+                <Prose>{r.group}</Prose>
+              </span>
             </span>
             <Bar percent={(100 * r.collections) / top} />
             <span className="text-right text-sm tabular-nums">{fr(r.collections)}</span>
@@ -159,7 +172,12 @@ const livingOn = (era: Era, region: Region) =>
   TAXA[era.id]
     .map((taxon) => {
       const sites = era.data.fossils[taxon.genus]?.sites ?? []
-      return { taxon, total: sites.length, sites: sites.filter((s) => s.region === region.id).length }
+      return {
+        taxon,
+        era: era.id,
+        total: sites.length,
+        sites: sites.filter((s) => s.region === region.id).length,
+      }
     })
     .filter((s) => s.sites > 0)
     .sort((a, b) => b.sites - a.sites)
@@ -169,11 +187,14 @@ function Life({ era, region }: Props) {
   const [from = 0, to = 0] = era.data.fossilsMa
   return (
     <>
-      <Plates specimens={livingOn(era, region)} />
+      <Kingdoms specimens={livingOn(era, region)} />
       {era.id === 'cambrian' ? (
         <p className="mt-5 text-pretty">
-          Pas de plantes ici : aucune plante terrestre n’est connue avant l’Ordovicien. La végétation se
-          limite à des microbes et à des algues, dans la mer.
+          <Prose>
+            {
+              'Pas de plantes ici : aucune plante terrestre n’est connue avant l’Ordovicien. La végétation se limite à des microbes et à des algues, dans la mer.'
+            }
+          </Prose>
         </p>
       ) : (
         !record.plants.length && (
@@ -191,8 +212,8 @@ function Life({ era, region }: Props) {
       <Reported title="Animaux" rows={record.animals} />
       <Reported title="Plantes" rows={record.plants} />
       <Remark label="Biais">
-        Ce classement reflète aussi les endroits où l’on a le plus cherché, et les coquilles se conservent
-        mieux que le reste.
+        Ce classement dépend aussi des endroits où l’on a le plus cherché. Les coquilles, qui se conservent
+        mieux, y sont surreprésentées.
       </Remark>
     </>
   )

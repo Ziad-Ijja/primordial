@@ -1,28 +1,12 @@
 import type { Region } from '../data/eras'
-import credits from '../data/generated/silhouettes.json'
 import { latitude, million } from './format'
 
-interface Credit {
-  ratio: number
-  kin: string | null
-  author: string | null
-  licence: string | null
-  page: string | null
-}
-export const CREDITS: Record<string, Credit> = credits
+/** Leaves with no free picture, drawn by pipeline/leaves.py from their diagnostic features. */
+export const LEAVES = ['Gangamopteris', 'Rufloria']
 
-export const licenceName = (url: string) => {
-  if (url.includes('/zero/')) return 'CC0'
-  if (url.includes('/mark/')) return 'domaine public'
-  const [, kind, version] = url.match(/licenses\/([\w-]+)\/([\d.]+)/) ?? []
-  return `CC ${kind?.toUpperCase()} ${version}`
-}
-
-/** Silhouette of a genus, or nothing when no free and honest image exists. */
-export function Silhouette({ genus, className }: { genus: string; className?: string }) {
-  if (!CREDITS[genus]) return <span className={className} />
+export function Leaf({ genus, className }: { genus: string; className?: string }) {
   const image = `url(${import.meta.env.BASE_URL}life/${genus.toLowerCase()}.svg)`
-  return <span className={`silhouette ${className}`} style={{ '--image': image } as React.CSSProperties} />
+  return <span className={`leaf ${className}`} style={{ '--image': image } as React.CSSProperties} />
 }
 
 /** 1 unit = 100 km, so that every shape drawn with the same `span` is at the same scale. */
