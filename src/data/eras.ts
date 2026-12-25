@@ -79,11 +79,6 @@ export interface Era {
   fossilAges: string
   /** How other published models compare with the oxygen range shown. */
   oxygenNote: string
-  /** Official ICS colours of the period and of the stage of the map: header and sheet of the interface. */
-  color: string
-  stageColor: string
-  /** Near-black of the same hue, for text on both. */
-  ink: string
   seas: { name: string; lon: number; lat: number }[]
   /** Opening view. */
   view: { lon: number; lat: number }
@@ -103,10 +98,7 @@ export const ERAS: Era[] = [
     caveat:
       'Carte la moins sûre des trois : aucun plancher océanique de cet âge n’a survécu, et la longitude des continents est mal contrainte.',
     fossilAges: '521 à 485 Ma',
-    oxygenNote: 'Modélisé. Version 2018 du modèle : 2 à 11 %. Aujourd’hui : 21 %',
-    color: '#7fa056',
-    stageColor: '#b3ca8e',
-    ink: '#12190a',
+    oxygenNote: 'Oxygène selon la version 2018 du modèle : 2 à 11 %.',
     seas: [
       { name: 'Panthalassa', lon: -120, lat: 38 },
       { name: 'Océan Iapétus', lon: -46, lat: -45 },
@@ -126,10 +118,7 @@ export const ERAS: Era[] = [
     caveat:
       'L’étendue des glaces est débattue : une calotte continue, comme ici d’après Scotese, ou plusieurs centres glaciaires séparés.',
     fossilAges: '323 à 299 Ma',
-    oxygenNote: 'Modélisé. Autres modèles : 25 à 30 %. Aujourd’hui : 21 %',
-    color: '#67a599',
-    stageColor: '#c7cbb9',
-    ink: '#0c1a17',
+    oxygenNote: 'Oxygène selon d’autres modèles : 25 à 30 %.',
     seas: [
       { name: 'Panthalassa', lon: -130, lat: 5 },
       { name: 'Paléotéthys', lon: 52, lat: -8 },
@@ -149,10 +138,7 @@ export const ERAS: Era[] = [
     caveat:
       'La simulation climatique utilisée pour cet âge est froide et sèche ; d’autres reconstructions donnent une Terre un peu plus chaude.',
     fossilAges: '299 à 272 Ma',
-    oxygenNote: 'Modélisé. Autres modèles : 25 à 30 %. Aujourd’hui : 21 %',
-    color: '#f04028',
-    stageColor: '#e37b68',
-    ink: '#210904',
+    oxygenNote: 'Oxygène selon d’autres modèles : 25 à 30 %.',
     seas: [
       { name: 'Panthalassa', lon: -120, lat: 5 },
       { name: 'Paléotéthys', lon: 58, lat: -5 },

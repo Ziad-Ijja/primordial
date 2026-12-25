@@ -50,8 +50,8 @@ const WORLD_BOX = '-150 -86 312 172'
 export function TodayMap({ world, region, label }: { world: string; region: Region; label: string }) {
   return (
     <svg viewBox={WORLD_BOX} role="img" aria-label={label} className="w-full">
-      <path d={world} fill="currentColor" fillRule="evenodd" opacity={0.2} />
-      <path d={region.today.path} fill="currentColor" fillRule="evenodd" />
+      <path d={world} className="fill-rule" fillRule="evenodd" />
+      <path d={region.today.path} className="fill-sage" fillRule="evenodd" />
     </svg>
   )
 }
@@ -71,7 +71,7 @@ export function LatitudeChart({ region }: { region: Region }) {
               <li key={from} title={text} className="h-1.5 hover:bg-wash">
                 <span className="sr-only">{text}</span>
                 <span
-                  className="block h-full rounded-r-xs bg-ink"
+                  className="block h-full bg-sage"
                   style={{ width: `${(100 * area) / top}%`, minWidth: area ? 2 : 0 }}
                 />
               </li>
@@ -82,7 +82,7 @@ export function LatitudeChart({ region }: { region: Region }) {
           <span
             key={lat}
             aria-hidden="true"
-            className="absolute right-full mr-2.5 -translate-y-1/2 text-sm whitespace-nowrap text-soft"
+            className="absolute right-full mr-2.5 -translate-y-1/2 text-[0.8125rem] whitespace-nowrap text-soft"
             style={{ top: `${50 - lat / 1.8}%` }}
           >
             {lat === 0 ? 'Équateur' : lat > 0 ? 'Pôle Nord' : 'Pôle Sud'}

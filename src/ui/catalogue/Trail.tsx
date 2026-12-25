@@ -1,0 +1,36 @@
+import { eraById } from '../../data/eras'
+import { REGION_TEXTS } from '../../data/regions'
+import { useStore } from '../../store'
+import { Sources } from '../Sources'
+
+/** Where the visitor stands, from time to organism. Each step above the current one leads back to it. */
+export function Trail() {
+  const era = useStore((s) => s.era)
+  const region = useStore((s) => s.region)
+  const taxon = useStore((s) => s.taxon)
+  const open = useStore((s) => s.open)
+  const above = [
+    (region || taxon) && { name: eraById(era).name, to: { region: null, taxon: null } },
+    region && taxon && { name: REGION_TEXTS[era][region]?.name ?? region, to: { taxon: null } },
+  ].filter((s) => !!s)
+  return (
+    <div className="flex h-12 items-center justify-between gap-3 border-b border-rule bg-paper px-7 text-sm lg:sticky lg:top-0 lg:z-20">
+      <nav aria-label="Fil de navigation" className="min-w-0">
+        <ol className="flex items-center whitespace-nowrap">
+          <li className="font-serif text-lg leading-none">Primordial</li>
+          {above.map((step) => (
+            <li key={step.name} className="flex items-center">
+              <svg viewBox="0 0 6 10" className="mx-2 h-2 text-earth" aria-hidden="true">
+                <path d="M1 1l4 4-4 4" fill="none" stroke="currentColor" />
+              </svg>
+              <button type="button" onClick={() => open(step.to)} className="link min-h-9">
+                {step.name}
+              </button>
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <Sources />
+    </div>
+  )
+}

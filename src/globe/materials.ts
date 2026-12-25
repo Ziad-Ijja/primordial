@@ -296,7 +296,8 @@ function highlightMaterial(a: EarthAssets, mask: ReturnType<typeof dissolve>) {
   const dark = max(max(h.halo, s.halo).mul(0.45), s.on.sub(s.inside).max(0).mul(h.inside.oneMinus()).mul(0.5))
   const tint = bright.add(bright.oneMinus().mul(fill))
   const alpha = tint.add(tint.oneMinus().mul(dark))
-  m.colorNode = vec3(1, 0.6, 0).mul(tint.div(max(alpha, 0.001)))
+  // Ochre: has to stand out on ice, forest and desert alike.
+  m.colorNode = vec3(0.95, 0.56, 0.12).mul(tint.div(max(alpha, 0.001)))
   m.opacityNode = alpha
   m.maskNode = mask
   return m

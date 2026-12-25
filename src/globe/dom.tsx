@@ -3,7 +3,7 @@ import { eraById } from '../data/eras'
 import { REGION_TEXTS } from '../data/regions'
 import { useStore } from '../store'
 
-// The parts of the globe drawn in HTML. Nothing here may import three.js: the sheet shows before it loads.
+// The parts of the globe drawn in HTML. Nothing here may import three.js: the catalogue shows before it loads.
 
 /** Moved on every frame by LabelProjector. */
 export const nodes = new Map<string, HTMLSpanElement>()
@@ -25,7 +25,7 @@ export function useLabels() {
   }, [era])
 }
 
-/** Plain DOM text laid over the canvas: crisp, no texture atlas. The sheet lists the same names. */
+/** Plain DOM text laid over the canvas: crisp, no texture atlas. The catalogue lists the same names. */
 export function LabelLayer() {
   const labels = useLabels()
   const visible = useStore((s) => s.labels)

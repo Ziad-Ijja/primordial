@@ -22,6 +22,12 @@ The browser needs WebGPU or WebGL 2. Add `?webgl` to the address to force WebGL 
 - React 19, TypeScript, Vite, Tailwind CSS 4, Zustand, Biome, Vitest
 - Python with uv (NumPy, Numba) for the Earth pipeline
 
+## Interface
+
+A sheet of ivory paper, with the catalogue on the left and the time scale at the bottom, frames a dark space where the globe is lit. Colours and typefaces are the tokens at the top of `src/index.css`.
+
+The catalogue (`src/ui/catalogue/`) follows the navigation: time, place, organism. Each level is a function that returns a `View` (`view.ts`): a title, a summary and chapters. To add content, add a chapter; to add a level, add a view. `Remark` labels what is simulated, uncertain or debated, so that it is not read as an established fact.
+
 ## Rebuild the Earths
 
 The finished files are in `public/earth/`. You only need this to change them. It requires [uv](https://docs.astral.sh/uv/).
