@@ -1,5 +1,6 @@
 /** Line drawings on a grid of 20, one stroke width, in the colour of the text beside them. */
 const PATHS = {
+  back: 'M16.5 10h-13M9 4.5L3.5 10 9 15.5',
   labels: 'M3 4.5h8l5.5 5.5-5.5 5.5H3zM6.5 10h.01',
   graticule:
     'M10 2.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15zM2.5 10h15M10 2.5c-5 4.5-5 10.5 0 15M10 2.5c5 4.5 5 10.5 0 15',

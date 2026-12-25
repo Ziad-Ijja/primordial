@@ -26,7 +26,7 @@ The browser needs WebGPU or WebGL 2. Add `?webgl` to the address to force WebGL 
 
 The page is ivory, with the catalogue on the left and the time scale at the bottom. The globe sits on black. Colours and typefaces are the tokens at the top of `src/index.css`.
 
-The catalogue (`src/ui/catalogue/`) follows the navigation: time, place, organism. Each level is a function that returns a `View` (`view.ts`): a title, a summary and chapters. To add content, add a chapter; to add a level, add a view. `Remark` labels what is simulated, uncertain or debated, so that it is not read as an established fact.
+The catalogue (`src/ui/catalogue/`) follows the navigation: time, place, organism. Each level is a function that returns a `View` (`view.ts`): a title, a summary and chapters. To add content, add a chapter; to add a level, add a view. The arrow at the top goes back to the previous record, with its chapter and position. `Remark` labels what is simulated, uncertain or debated, so that it is not read as an established fact.
 
 Texts are plain strings: `words.ts` finds the continents, the genera and the words of the glossary (`src/data/glossary.ts`) in them and links the first mention of each. Continents and genera lead to their record, the other words to a short notice with reference links. To add a word, add an entry to the glossary.
 

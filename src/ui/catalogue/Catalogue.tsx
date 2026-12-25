@@ -33,8 +33,12 @@ function useView(): View {
 export function Catalogue() {
   const view = useView()
   const place = useStore((s) => [s.era, s.region, s.taxon, s.term].filter(Boolean).join('/'))
+  const returning = useStore((s) => s.returning)
   const [read, setRead] = useState<Partial<Record<View['level'], string>>>({})
-  const chapter = view.chapters.find((c) => c.id === read[view.level]) ?? view.chapters[0]
+  // Chapter and position in which each record was left.
+  const [left] = useState(() => ({ chapters: new Map<string, string>(), scrolls: new Map<string, number>() }))
+  const wanted = (returning && left.chapters.get(place)) || read[view.level]
+  const chapter = view.chapters.find((c) => c.id === wanted) ?? view.chapters[0]
   const tabbed = view.chapters.length > 1
 
   const root = useRef<HTMLElement>(null)
@@ -42,19 +46,22 @@ export function Catalogue() {
   const header = useRef<HTMLElement>(null)
   const tabs = useRef<HTMLDivElement>(null)
   const last = useRef(place)
-  const scrolls = useRef(new Map<string, number>())
   const scroller = () => (innerWidth >= WIDE ? root.current : document.scrollingElement)
 
   // On phones the page scrolls instead of the catalogue.
   useEffect(() => {
     const note = () => {
-      if (innerWidth < WIDE) scrolls.current.set(last.current, scrollY)
+      if (innerWidth < WIDE) left.scrolls.set(last.current, scrollY)
     }
     addEventListener('scroll', note, { passive: true })
     return () => removeEventListener('scroll', note)
-  }, [])
+  }, [left])
 
-  // Going deeper starts at the top; coming back returns to the entry that was opened.
+  useEffect(() => {
+    if (chapter) left.chapters.set(place, chapter.id)
+  }, [left, place, chapter])
+
+  // Going to a record starts at the top; coming back returns to the link or the entry that was opened.
   // biome-ignore lint/correctness/useExhaustiveDependencies: scroller only reads refs
   useEffect(() => {
     if (last.current === place) return
@@ -64,13 +71,15 @@ export function Catalogue() {
     const box = scroller()
     if (!el || !box) return
     const key = from.startsWith(`${place}/`) ? from.slice(place.length + 1).split('/')[0] : null
-    const entry = key ? el.querySelector<HTMLElement>(`[data-key="${key}"]`) : null
-    box.scrollTop = key ? (scrolls.current.get(place) ?? 0) : 0
+    const back = returning || key
+    const entry = back ? el.querySelector<HTMLElement>(`[data-key="${key}"], .word[href="#${from}"]`) : null
+    box.scrollTop = back ? (left.scrolls.get(place) ?? 0) : 0
     ;(entry ?? heading.current)?.focus({ preventScroll: true })
   }, [place])
 
   /** A new chapter starts under the tabs, which stay where they are. */
   const choose = (id: string) => {
+    left.chapters.set(place, id)
     setRead({ ...read, [view.level]: id })
     const box = scroller()
     if (!box || !header.current || !tabs.current) return
@@ -82,7 +91,7 @@ export function Catalogue() {
     <section
       ref={root}
       aria-label={view.title}
-      onScroll={(e) => scrolls.current.set(place, e.currentTarget.scrollTop)}
+      onScroll={(e) => left.scrolls.set(place, e.currentTarget.scrollTop)}
       className="paper relative z-20 lg:absolute lg:top-0 lg:bottom-(--timeline) lg:left-0 lg:w-(--sheet) lg:overflow-y-auto lg:overscroll-contain"
     >
       <Trail />

@@ -1,7 +1,34 @@
 import { eraById } from '../../data/eras'
+import { GLOSSARY } from '../../data/glossary'
 import { REGION_TEXTS } from '../../data/regions'
+import type { Place } from '../../route'
 import { useStore } from '../../store'
+import { Icon } from '../icons'
 import { Sources } from '../Sources'
+
+const nameOf = ({ era, region, taxon, term }: Place) =>
+  GLOSSARY.find((t) => t.id === term)?.name ??
+  taxon ??
+  (region && REGION_TEXTS[era][region]?.name) ??
+  eraById(era).name
+
+/** Back to the record that led here, as it was left. */
+function Back() {
+  const from = useStore((s) => s.from)
+  if (!from) return null
+  const label = `Retour : ${nameOf(from)}`
+  return (
+    <button
+      type="button"
+      onClick={() => history.back()}
+      aria-label={label}
+      title={label}
+      className="-ml-7 grid w-12 shrink-0 place-items-center self-stretch border-r border-rule hover:bg-wash focus-visible:-outline-offset-2"
+    >
+      <Icon name="back" />
+    </button>
+  )
+}
 
 /** Where the visitor stands, from time to organism, then the word being looked up. Each step above the current one leads back to it. */
 export function Trail() {
@@ -17,7 +44,8 @@ export function Trail() {
   ].filter((s) => !!s)
   return (
     <div className="flex min-h-12 items-center justify-between gap-3 border-b border-rule bg-paper px-7 text-sm lg:sticky lg:top-0 lg:z-20">
-      <nav aria-label="Fil de navigation" className="min-w-0">
+      <Back />
+      <nav aria-label="Fil de navigation" className="min-w-0 grow">
         <ol className="flex flex-wrap items-center whitespace-nowrap">
           <li className="font-serif text-lg leading-none">Primordial</li>
           {above.map((step) => (

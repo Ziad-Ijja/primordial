@@ -4,6 +4,7 @@ let tooSlow: typeof import('../globe/pace').tooSlow
 beforeAll(async () => {
   // The module reads the address and the motion preference of the browser as it loads.
   vi.stubGlobal('location', { hash: '' })
+  vi.stubGlobal('history', { state: null })
   vi.stubGlobal('addEventListener', () => {})
   vi.stubGlobal('matchMedia', () => ({ matches: false }))
   tooSlow = (await import('../globe/pace')).tooSlow
