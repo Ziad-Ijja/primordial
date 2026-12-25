@@ -75,6 +75,43 @@ export function Graticule() {
   )
 }
 
+/** Today's coastlines, moved with their plates: the easiest way to find a familiar shape on an old Earth. */
+export function Coasts() {
+  const era = useStore((s) => s.shown)
+  const visible = useStore((s) => s.coasts)
+  const [geometry, setGeometry] = useState<THREE.BufferGeometry | null>(null)
+  useEffect(() => {
+    if (!era || !visible) return
+    let stale = false
+    fetch(`${import.meta.env.BASE_URL}earth/${era}/coast.bin`)
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.statusText))))
+      .then((buffer) => {
+        if (stale) return
+        const pts: THREE.Vector3[] = []
+        let last: THREE.Vector3 | null = null
+        const v = new Int16Array(buffer)
+        for (let i = 0; i < v.length; i += 2) {
+          const lon = v[i] as number
+          const next = lon === 32767 ? null : toVector(lon / 100, (v[i + 1] as number) / 100, GRID_RADIUS)
+          if (last && next) pts.push(last, next)
+          last = next
+        }
+        setGeometry(new THREE.BufferGeometry().setFromPoints(pts))
+      })
+      .catch((e: unknown) => console.error(e))
+    return () => {
+      stale = true
+      setGeometry(null)
+    }
+  }, [era, visible])
+  if (!geometry) return null
+  return (
+    <lineSegments geometry={geometry} renderOrder={4}>
+      <lineBasicMaterial color="#ffffff" transparent opacity={0.75} depthWrite={false} />
+    </lineSegments>
+  )
+}
+
 const Z = new THREE.Vector3(0, 0, 1)
 
 /** Highest ground within about 100 km of each position, so that no marker sinks into a mountain. */
@@ -147,12 +184,12 @@ export function FossilSites() {
   return (
     <>
       <instancedMesh ref={ring} args={[undefined, undefined, 256]} frustumCulled={false} renderOrder={5}>
-        <ringGeometry args={[0.0145, 0.0185, 32]} />
-        <meshBasicMaterial color="#1a1206" transparent opacity={0.75} depthWrite={false} toneMapped={false} />
+        <ringGeometry args={[0.012, 0.0185, 32]} />
+        <meshBasicMaterial color="#000000" transparent depthWrite={false} toneMapped={false} />
       </instancedMesh>
       <instancedMesh ref={dot} args={[undefined, undefined, 256]} frustumCulled={false} renderOrder={6}>
-        <circleGeometry args={[0.0145, 32]} />
-        <meshBasicMaterial color="#ffc24d" transparent opacity={0.92} depthWrite={false} toneMapped={false} />
+        <circleGeometry args={[0.0125, 32]} />
+        <meshBasicMaterial color="#ffffff" transparent depthWrite={false} toneMapped={false} />
       </instancedMesh>
     </>
   )

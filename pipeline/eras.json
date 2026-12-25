@@ -2,8 +2,8 @@
   "atlas": { "face": 1024, "gutter": 8 },
   "meshSubdivisions": 192,
   "eras": [
-    { "id": "cambrian", "demMa": 510, "climateSlice": "007_510Ma", "landPlants": false },
-    { "id": "carboniferous", "demMa": 310, "climateSlice": "047_311Ma", "landPlants": true },
-    { "id": "permian", "demMa": 290, "climateSlice": "051_293Ma", "landPlants": true }
+    { "id": "cambrian", "demMa": 510, "climateSlice": "007_510Ma", "landPlants": false, "fossilsMa": [521, 485.4] },
+    { "id": "carboniferous", "demMa": 310, "climateSlice": "047_311Ma", "landPlants": true, "fossilsMa": [323.4, 298.9] },
+    { "id": "permian", "demMa": 290, "climateSlice": "051_293Ma", "landPlants": true, "fossilsMa": [298.9, 272] }
   ]
 }

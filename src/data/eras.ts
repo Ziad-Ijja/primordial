@@ -11,13 +11,61 @@ export interface Measured {
   climate: { gmstC: number; landPercent: number; landIcePercent: number }
   o2Percent: { median: number; low: number; high: number }
   co2Ratio: number
-  continents: { name: string; lon: number; lat: number }[]
+  /** Age window of the fossil occurrences. */
+  fossilsMa: number[]
+  regions: Region[]
+  /** Today's land on the Equal Earth map, as an SVG path. */
+  world: string
   fossils: Record<string, Fossil>
+}
+interface Share {
+  name: string
+  percent: number
+}
+interface RecordRow {
+  genus: string
+  group: string
+  collections: number
+}
+/** One ancient continent, measured by pipeline/regions.py. Its name and text are in regions.ts. */
+export interface Region {
+  id: string
+  label: number[]
+  centre: number[]
+  radiusDeg: number
+  /** True when the map shows almost none of it above the sea: figures then describe the flooded shelf. */
+  drowned: boolean
+  landMkm2: number
+  shelfMkm2: number
+  /** Southernmost and northernmost degree. */
+  latitudes: number[]
+  /** Area per 10 degrees of latitude, from the south pole up. */
+  latitudeBands: number[]
+  climate: {
+    meanC: number
+    acrossC: number[]
+    coldestMonthC: number
+    warmestMonthC: number
+    rainMm: number
+    dryPercent: number
+    icePercent: number
+  }
+  topM: number | null
+  silhouette: { land: string; shelf: string; box: number[] }
+  today: { landMkm2: number; countries: Share[]; parts: Share[]; path: string }
+  record: { collections: number; animals: RecordRow[]; plants: RecordRow[] }
 }
 export interface Fossil {
   attribution: string | null
   occurrences: number
-  sites: { lon: number; lat: number; n: number; country: string | null; ageMa: number[] }[]
+  sites: {
+    lon: number
+    lat: number
+    n: number
+    country: string | null
+    ageMa: number[]
+    region: string | null
+  }[]
 }
 
 export interface Era {
@@ -31,8 +79,11 @@ export interface Era {
   fossilAges: string
   /** How other published models compare with the oxygen range shown. */
   oxygenNote: string
-  /** Official ICS colour of the period, used as the accent. */
+  /** Official ICS colours of the period and of the stage of the map: header and sheet of the interface. */
   color: string
+  stageColor: string
+  /** Near-black of the same hue, for text on both. */
+  ink: string
   seas: { name: string; lon: number; lat: number }[]
   /** Opening view. */
   view: { lon: number; lat: number }
@@ -43,7 +94,7 @@ export const ERAS: Era[] = [
   {
     id: 'cambrian',
     name: 'Cambrien',
-    stage: 'Miaolingien',
+    stage: 'étage 4',
     title: 'La vie est dans la mer, les continents sont nus',
     text: [
       'La plupart des grands groupes d’animaux sont apparus en quelques dizaines de millions d’années. Presque tous vivent sur les plateaux marins peu profonds qui bordent Laurentia et le Gondwana.',
@@ -54,6 +105,8 @@ export const ERAS: Era[] = [
     fossilAges: '521 à 485 Ma',
     oxygenNote: 'Modélisé. Version 2018 du modèle : 2 à 11 %. Aujourd’hui : 21 %',
     color: '#7fa056',
+    stageColor: '#b3ca8e',
+    ink: '#12190a',
     seas: [
       { name: 'Panthalassa', lon: -120, lat: 38 },
       { name: 'Océan Iapétus', lon: -46, lat: -45 },
@@ -64,7 +117,7 @@ export const ERAS: Era[] = [
   {
     id: 'carboniferous',
     name: 'Carbonifère',
-    stage: 'Moscovien',
+    stage: 'étage Moscovien',
     title: 'Des marais à charbon sous l’équateur, des glaces au sud',
     text: [
       'La collision de la Laurussia et du Gondwana soulève une chaîne de montagnes le long de l’équateur. À ses pieds, des forêts marécageuses de lycopsides enfouissent le carbone qui deviendra le charbon d’Europe et d’Amérique du Nord.',
@@ -75,6 +128,8 @@ export const ERAS: Era[] = [
     fossilAges: '323 à 299 Ma',
     oxygenNote: 'Modélisé. Autres modèles : 25 à 30 %. Aujourd’hui : 21 %',
     color: '#67a599',
+    stageColor: '#c7cbb9',
+    ink: '#0c1a17',
     seas: [
       { name: 'Panthalassa', lon: -130, lat: 5 },
       { name: 'Paléotéthys', lon: 52, lat: -8 },
@@ -85,7 +140,7 @@ export const ERAS: Era[] = [
   {
     id: 'permian',
     name: 'Permien',
-    stage: 'Sakmarien',
+    stage: 'limite Sakmarien-Artinskien',
     title: 'La Pangée s’assemble et s’assèche',
     text: [
       'Presque toutes les terres forment un seul bloc qui s’étire d’un pôle à l’autre. L’intérieur, loin des océans, reçoit très peu de pluie de part et d’autre de la ceinture équatoriale.',
@@ -95,7 +150,9 @@ export const ERAS: Era[] = [
       'La simulation climatique utilisée pour cet âge est froide et sèche ; d’autres reconstructions donnent une Terre un peu plus chaude.',
     fossilAges: '299 à 272 Ma',
     oxygenNote: 'Modélisé. Autres modèles : 25 à 30 %. Aujourd’hui : 21 %',
-    color: '#f0674a',
+    color: '#f04028',
+    stageColor: '#e37b68',
+    ink: '#210904',
     seas: [
       { name: 'Panthalassa', lon: -120, lat: 5 },
       { name: 'Paléotéthys', lon: 58, lat: -5 },

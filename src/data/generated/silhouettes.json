@@ -1,0 +1,254 @@
+{
+ "Anomalocaris": {
+  "ratio": 0.981,
+  "kin": null,
+  "author": "Amy Beauvois",
+  "licence": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "page": "https://www.phylopic.org/images/c3b75f48-d943-422b-9234-dc56b39ae01a"
+ },
+ "Opabinia": {
+  "ratio": 1.892,
+  "kin": null,
+  "author": "Amy Beauvois",
+  "licence": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "page": "https://www.phylopic.org/images/dfb89878-9fc7-4c76-9783-252f984bb5ad"
+ },
+ "Hallucigenia": {
+  "ratio": 1.736,
+  "kin": null,
+  "author": "Caleb M. Brown",
+  "licence": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "page": "https://www.phylopic.org/images/d22339f4-2d2e-42ca-9bec-4c9dfdac2a23"
+ },
+ "Marrella": {
+  "ratio": 0.546,
+  "kin": null,
+  "author": "Martin R. Smith",
+  "licence": "https://creativecommons.org/licenses/by/4.0/",
+  "page": "https://www.phylopic.org/images/c8e35822-195e-4b93-a6a9-00094cf918be"
+ },
+ "Pikaia": {
+  "ratio": 6.678,
+  "kin": null,
+  "author": "Giovanni Mussini",
+  "licence": "https://creativecommons.org/licenses/by/4.0/",
+  "page": "https://www.phylopic.org/images/6a44c613-2ca4-46db-8bcf-9490964bfa54"
+ },
+ "Olenellus": {
+  "ratio": 0.71,
+  "kin": null,
+  "author": "Charles Doolittle Walcott (vectorized by T. Michael Keesey)",
+  "licence": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "page": "https://www.phylopic.org/images/411847f0-d585-42ce-b4c9-682a3b57088f"
+ },
+ "Naraoia": {
+  "ratio": 0.58,
+  "kin": null,
+  "author": "Martin R. Smith",
+  "licence": "https://creativecommons.org/licenses/by/4.0/",
+  "page": "https://www.phylopic.org/images/1193d82b-4504-42a4-bba2-4239bf691688"
+ },
+ "Haikouichthys": {
+  "ratio": 3.927,
+  "kin": null,
+  "author": "Nobu Tamura",
+  "licence": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "page": "https://www.phylopic.org/images/2cf72aa7-f948-48db-a1f7-514b6695053b"
+ },
+ "Archaeocyathus": {
+  "ratio": 0.442,
+  "kin": null,
+  "author": null,
+  "licence": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "page": "https://www.phylopic.org/images/0e5f8582-237b-4985-b8b9-243ed830ce35"
+ },
+ "Paradoxides": {
+  "ratio": 0.76,
+  "kin": "Fallotaspis, autre trilobite de l’ordre des Redlichiida",
+  "author": "Sam Gon III",
+  "licence": "https://creativecommons.org/licenses/by/4.0/",
+  "page": "https://www.phylopic.org/images/f73e5698-3cbe-4921-86fb-42a070918b41"
+ },
+ "Redlichia": {
+  "ratio": 0.76,
+  "kin": "Fallotaspis, autre trilobite de l’ordre des Redlichiida",
+  "author": "Sam Gon III",
+  "licence": "https://creativecommons.org/licenses/by/4.0/",
+  "page": "https://www.phylopic.org/images/f73e5698-3cbe-4921-86fb-42a070918b41"
+ },
+ "Meganeura": {
+  "ratio": 1.807,
+  "kin": "Meganeuropsis, autre griffenfly de la même famille",
+  "author": "Zyoute (modified)",
+  "licence": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "page": "https://www.phylopic.org/images/c4d2f83d-ac02-4532-a91f-8715ce86eb1f"
+ },
+ "Shenzhousia": {
+  "ratio": 1.807,
+  "kin": "Meganeuropsis, autre griffenfly de la même famille",
+  "author": "Zyoute (modified)",
+  "licence": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "page": "https://www.phylopic.org/images/c4d2f83d-ac02-4532-a91f-8715ce86eb1f"
+ },
+ "Arthropleura": {
+  "ratio": 4.074,
+  "kin": null,
+  "author": "Jun",
+  "licence": "https://creativecommons.org/licenses/by/4.0/",
+  "page": "https://www.phylopic.org/images/7fd55470-802d-4a0a-9bdd-73e2f828c5a6"
+ },
+ "Lepidodendron": {
+  "ratio": 0.401,
+  "kin": null,
+  "author": "Eliana P. Coturel",
+  "licence": "https://creativecommons.org/licenses/by/3.0/",
+  "page": "https://www.phylopic.org/images/b769d118-6fe8-4e52-b2d0-757f4b953f5f"
+ },
+ "Calamites": {
+  "ratio": 0.354,
+  "kin": "une prêle actuelle, Equisetum giganteum, bien plus petite",
+  "author": null,
+  "licence": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "page": "https://www.phylopic.org/images/3882292f-6ed7-487b-ad24-a5e08a7a74dc"
+ },
+ "Cordaites": {
+  "ratio": 0.519,
+  "kin": null,
+  "author": "T. Michael Keesey",
+  "licence": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "page": "https://www.phylopic.org/images/6cc56ee7-3953-4b51-85a1-f6ee5e99a594"
+ },
+ "Hylonomus": {
+  "ratio": 2.931,
+  "kin": null,
+  "author": "Nobu Tamura (vectorized by T. Michael Keesey)",
+  "licence": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "page": "https://www.phylopic.org/images/9a476c76-f0f2-4ffc-ae46-0e8311e9fe27"
+ },
+ "Edestus": {
+  "ratio": 2.848,
+  "kin": null,
+  "author": "Tyler Greenfield",
+  "licence": "https://creativecommons.org/licenses/by/3.0/",
+  "page": "https://www.phylopic.org/images/159ae6ed-44c2-4654-b2ce-76ec9c03f653"
+ },
+ "Tullimonstrum": {
+  "ratio": 3.368,
+  "kin": null,
+  "author": "Zimices",
+  "licence": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "page": "https://www.phylopic.org/images/99409c9f-4be0-4c84-bf4d-7e0bf565298c"
+ },
+ "Levipustula": {
+  "ratio": 1.099,
+  "kin": "Echinauris, autre brachiopode de l’ordre des Productida",
+  "author": "Matthew E. Clapham",
+  "licence": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "page": "https://www.phylopic.org/images/350e14ba-b1b6-4458-b59c-8f4eed0dc200"
+ },
+ "Jakutoproductus": {
+  "ratio": 1.099,
+  "kin": "Echinauris, autre brachiopode de l’ordre des Productida",
+  "author": "Matthew E. Clapham",
+  "licence": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "page": "https://www.phylopic.org/images/350e14ba-b1b6-4458-b59c-8f4eed0dc200"
+ },
+ "Bandoproductus": {
+  "ratio": 1.099,
+  "kin": "Echinauris, autre brachiopode de l’ordre des Productida",
+  "author": "Matthew E. Clapham",
+  "licence": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "page": "https://www.phylopic.org/images/350e14ba-b1b6-4458-b59c-8f4eed0dc200"
+ },
+ "Choristites": {
+  "ratio": 2.59,
+  "kin": "un Mucrospiriferidae, autre brachiopode de l’ordre des Spiriferida",
+  "author": "Matthew E. Clapham",
+  "licence": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "page": "https://www.phylopic.org/images/c5991eab-ed69-4874-80df-1547b15f6a79"
+ },
+ "Cancelloceras": {
+  "ratio": 1.286,
+  "kin": "une goniatite, sans précision de genre",
+  "author": null,
+  "licence": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "page": "https://www.phylopic.org/images/7f94ad46-8b4d-487c-8e86-f1fb392dcd6f"
+ },
+ "Agathiceras": {
+  "ratio": 1.286,
+  "kin": "une goniatite, sans précision de genre",
+  "author": null,
+  "licence": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "page": "https://www.phylopic.org/images/7f94ad46-8b4d-487c-8e86-f1fb392dcd6f"
+ },
+ "Dimetrodon": {
+  "ratio": 1.788,
+  "kin": null,
+  "author": "Will Toosey",
+  "licence": "https://creativecommons.org/licenses/by/4.0/",
+  "page": "https://www.phylopic.org/images/c5dbbce1-9b2b-4236-a6e3-0d9cd9ab0ff6"
+ },
+ "Edaphosaurus": {
+  "ratio": 2.14,
+  "kin": null,
+  "author": "Matt Celeskey",
+  "licence": "https://creativecommons.org/licenses/by/3.0/",
+  "page": "https://www.phylopic.org/images/495a81b7-ccf4-4342-ab9f-2302303893df"
+ },
+ "Eryops": {
+  "ratio": 1.774,
+  "kin": null,
+  "author": "Dmitry Bogdanov (vectorized by T. Michael Keesey)",
+  "licence": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "page": "https://www.phylopic.org/images/6c49ad2e-8d4d-4afa-8392-67074ea0a57c"
+ },
+ "Seymouria": {
+  "ratio": 2.662,
+  "kin": null,
+  "author": "Will Toosey",
+  "licence": "https://creativecommons.org/licenses/by/4.0/",
+  "page": "https://www.phylopic.org/images/65ac1b67-3658-4cea-b8e3-165c955bc81e"
+ },
+ "Diplocaulus": {
+  "ratio": 0.9,
+  "kin": null,
+  "author": "Gareth Monger",
+  "licence": "https://creativecommons.org/licenses/by/3.0/",
+  "page": "https://www.phylopic.org/images/b4e724c7-45c0-4c61-ba71-0ead12e51298"
+ },
+ "Helicoprion": {
+  "ratio": 2.389,
+  "kin": null,
+  "author": "Olof Moleman",
+  "licence": "https://creativecommons.org/licenses/by/4.0/",
+  "page": "https://www.phylopic.org/images/2dc67937-9756-4639-91d1-77f5d748fe9e"
+ },
+ "Glossopteris": {
+  "ratio": 0.301,
+  "kin": null,
+  "author": null,
+  "licence": null,
+  "page": null
+ },
+ "Gangamopteris": {
+  "ratio": 0.447,
+  "kin": null,
+  "author": null,
+  "licence": null,
+  "page": null
+ },
+ "Rufloria": {
+  "ratio": 0.178,
+  "kin": null,
+  "author": null,
+  "licence": null,
+  "page": null
+ },
+ "Walchia": {
+  "ratio": 0.71,
+  "kin": null,
+  "author": null,
+  "licence": null,
+  "page": null
+ }
+}

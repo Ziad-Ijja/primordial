@@ -20,6 +20,7 @@ STEPS = {
     "maps": (["maps.py", *BASE], ["build/maps.npz", "build/stats.json"]),
     "clouds": (["clouds.py", "weather.py", "winds.py", *BASE[:4]], ["web/clouds.webp"]),
     "surface": (["surface.py", "maps.py", *BASE], [f"web/{f}" for f in ("albedo.webp", "slope.webp", "height.webp", "ice.webp", "relief.bin")]),
+    "regions": (["regions.py", "plates.py", "maps.py", *BASE], ["build/regions.json", "web/regions.webp", "web/coast.bin"]),
 }
 
 
@@ -56,9 +57,9 @@ def main(args):
             work = lambda: importlib.import_module(step).build(era, CFG, src, out)
             run(f"{era['id']} {step}", src / f".{step}", digest(code), outputs, work, force)
 
-    stats = [HERE / "build" / e["id"] / "stats.json" for e in CFG["eras"]]
+    stats = [HERE / "build" / e["id"] / f for e in CFG["eras"] for f in ("stats.json", "regions.json")]
     if all(p.exists() for p in stats):
-        key = digest(["science.py", "sources.py", "eras.json", *(p.relative_to(HERE) for p in stats)])
+        key = digest(["science.py", "plates.py", "sources.py", "eras.json", *(p.relative_to(HERE) for p in stats)])
         outputs = [HERE.parent / "src" / "data" / "generated" / f"{e['id']}.json" for e in CFG["eras"]]
         run("science", HERE / "build" / ".science", key, outputs, lambda: importlib.import_module("science").main(), force)
 

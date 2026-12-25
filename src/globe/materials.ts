@@ -10,6 +10,7 @@ import {
   Fn,
   float,
   floor,
+  fract,
   fwidth,
   If,
   Loop,
@@ -28,20 +29,27 @@ import {
   texture,
   transformNormalToView,
   uniform,
+  uv,
   vec2,
   vec3,
   vec4,
 } from 'three/tsl'
 import * as THREE from 'three/webgpu'
 import config from '../../pipeline/eras.json'
-import type { EarthAssets } from './assets'
-import { METRE, RELIEF_EXAGGERATION } from './geo'
+import { type EarthAssets, ID_STEP, REACH_KM } from './assets'
+import { RELIEF_EXAGGERATION } from './exaggeration'
+import { EARTH_RADIUS, METRE } from './geo'
 
 /** Values shared by every layer of the scene, animated from React. */
 export const world = {
   sun: uniform(new THREE.Vector3(1, 0.4, 0.5).normalize()),
   seaLevel: uniform(0),
   clouds: uniform(1),
+  /** Continents to outline: position in the list plus one, and how visible the highlight is. */
+  hovered: uniform(0),
+  hoverOn: uniform(0),
+  selected: uniform(0),
+  selectOn: uniform(0),
 }
 export const SUN_INTENSITY = 6
 
@@ -56,7 +64,7 @@ export function createLayer(a: EarthAssets) {
   const progress = uniform(0)
   const invert = uniform(0)
   const mask = dissolve(progress, invert)
-  return { ...earthMaterials(a, mask), progress, invert }
+  return { ...earthMaterials(a, mask), highlight: highlightMaterial(a, mask), progress, invert }
 }
 export type Layer = ReturnType<typeof createLayer>
 
@@ -191,6 +199,81 @@ function earthMaterials(a: EarthAssets, mask: ReturnType<typeof dissolve>) {
   cloud.normalNode = transformNormalToView(up)
   cloud.maskNode = mask
   return { ground, cloud }
+}
+
+/**
+ * Drawn after the clouds, on the ground: outline of the continent pointed at or selected, everything
+ * outside the selected one darkened, and its flooded shelf tinted.
+ */
+function highlightMaterial(a: EarthAssets, mask: ReturnType<typeof dissolve>) {
+  const m = new THREE.MeshBasicNodeMaterial({
+    transparent: true,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2,
+  })
+  const up = normalize(positionGeometry)
+  m.positionNode = up.mul(max(attribute<'float'>('height', 'float'), world.seaLevel).mul(METRE).add(1.0005))
+  const at = uv()
+  const { width, height } = a.regions.id.image as { width: number; height: number }
+  const idAt = (x: number, y: number) =>
+    texture(a.regions.id, at.add(vec2(x / width, y / height)))
+      .r.mul(255 / ID_STEP)
+      .round()
+  const around = [0, 1, 2, 3, 4, 5, 6, 7].map((k) =>
+    idAt(3 * Math.cos((k * Math.PI) / 4), 3 * Math.sin((k * Math.PI) / 4)),
+  )
+  // The four texels around the point, blended by hand: numbers cannot be interpolated, "is it this one" can.
+  const cell = at.mul(vec2(width, height)).sub(0.5)
+  const f = fract(cell)
+  const corners = [0, 1, 2, 3].map((k) => {
+    const [x, y] = [k % 2, k >> 1]
+    const texel = floor(cell)
+      .add(vec2(x + 0.5, y + 0.5))
+      .div(vec2(width, height))
+    const weight = (x ? f.x : f.x.oneMinus()).mul(y ? f.y : f.y.oneMinus())
+    return {
+      id: texture(a.regions.id, texel)
+        .r.mul(255 / ID_STEP)
+        .round(),
+      weight,
+    }
+  })
+  const field = texture(a.regions.outline, at)
+  const km = field.g
+    .mul(255)
+    .sub(128)
+    .mul(REACH_KM / 127)
+  const pixel = max(length(dFdx(up)), length(dFdy(up))).mul(EARTH_RADIUS / 1000)
+  const coast = abs(km)
+  const width1 = max(pixel.mul(1.5), 5)
+  const line = smoothstep(width1.add(pixel), width1, coast)
+  const halo = smoothstep(width1.mul(3.2), width1, coast)
+  const ground = smoothstep(0.35, 0.65, field.b)
+
+  const layer = (id: THREE.UniformNode<'float', number>, on: THREE.UniformNode<'float', number>) => {
+    const is = (n: THREE.Node<'float'>) => abs(n.sub(id)).lessThan(0.5).select(float(1), float(0))
+    const share = corners.reduce<THREE.Node<'float'>>((v, c) => v.add(is(c.id).mul(c.weight)), float(0))
+    const inside = smoothstep(0.35, 0.65, share).mul(ground).mul(on)
+    // A few texels of tolerance keep the line smooth where two continents touch.
+    const near = around.reduce<THREE.Node<'float'>>((v, n) => max(v, is(n)), float(0)).mul(on)
+    return { inside, near, on }
+  }
+  const h = layer(world.hovered, world.hoverOn)
+  const s = layer(world.selected, world.selectOn)
+  const near = max(h.near, s.near)
+  // At the rim of the globe a pixel covers so much ground that the line would smear.
+  const bright = line.mul(near).mul(smoothstep(160, 70, pixel))
+  const flooded = smoothstep(4, -4, km)
+  const fill = max(h.inside.mul(s.inside.oneMinus()).mul(0.1), max(h.inside, s.inside).mul(flooded).mul(0.26))
+  const dark = max(halo.mul(near).mul(0.45), s.on.sub(s.inside).max(0).mul(h.inside.oneMinus()).mul(0.5))
+  const tint = bright.add(bright.oneMinus().mul(fill))
+  const alpha = tint.add(tint.oneMinus().mul(dark))
+  m.colorNode = vec3(1, 0.6, 0).mul(tint.div(max(alpha, 0.001)))
+  m.opacityNode = alpha
+  m.maskNode = mask
+  return m
 }
 
 export const ATMOSPHERE_RADIUS = 1.06

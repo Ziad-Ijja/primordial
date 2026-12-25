@@ -1,42 +1,50 @@
 import { create } from 'zustand'
-import { ERAS, type EraId } from './data/eras'
+import { format, type Place, parse } from './route'
 
-interface State {
-  era: EraId
+interface State extends Place {
   /** Era whose model is on screen; lags behind `era` while assets load. */
-  shown: EraId | null
-  taxon: string | null
+  shown: Place['era'] | null
+  /** Continent under the pointer, on the globe or in a list. */
+  hovered: string | null
   clouds: boolean
   labels: boolean
   graticule: boolean
+  /** Present-day coastlines at their ancient position. */
+  coasts: boolean
   rotate: boolean
   /** Sea level in metres relative to the era's own; 0 is the reconstruction. */
   seaLevel: number
   error: string | null
-  set: (patch: Partial<Omit<State, 'set' | 'goTo'>>) => void
-  goTo: (era: EraId) => void
+  set: (patch: Partial<Omit<State, 'set' | 'open' | keyof Place>>) => void
+  /** Moves to another sheet. Each one has its own address, so the browser's Back button works. */
+  open: (to: Partial<Place>) => void
 }
 
-const fromUrl = () => ERAS.find((e) => `#${e.id}` === location.hash)?.id
-
-export const useStore = create<State>((set) => ({
-  era: fromUrl() ?? 'permian',
+export const useStore = create<State>((set, get) => ({
+  ...(parse(location.hash) ?? { era: 'permian', region: null, taxon: null }),
   shown: null,
-  taxon: null,
+  hovered: null,
   clouds: true,
   labels: true,
   graticule: false,
+  coasts: false,
   rotate: true,
   seaLevel: 0,
   error: null,
   set: (patch) => set(patch),
-  goTo: (era) => {
-    history.replaceState(null, '', `#${era}`)
-    set({ era, taxon: null, error: null })
+  open: (to) => {
+    const s = get()
+    const next: Place = to.era && to.era !== s.era ? { region: null, taxon: null, era: to.era } : s
+    const place = { era: next.era, region: next.region, taxon: next.taxon, ...to }
+    if (format(place) === format(s)) return
+    history.pushState(null, '', format(place))
+    set({ ...place, hovered: null, error: null })
   },
 }))
 
-addEventListener('hashchange', () => {
-  const era = fromUrl()
-  if (era) useStore.getState().goTo(era)
-})
+const follow = () => {
+  const place = parse(location.hash)
+  if (place) useStore.setState({ ...place, hovered: null, error: null })
+}
+addEventListener('popstate', follow)
+addEventListener('hashchange', follow)

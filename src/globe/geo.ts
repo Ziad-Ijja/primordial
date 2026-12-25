@@ -1,8 +1,7 @@
 import * as THREE from 'three/webgpu'
 import config from '../../pipeline/eras.json'
+import { RELIEF_EXAGGERATION } from './exaggeration'
 
-/** Without it the relief would be invisible at this scale. Applied live: change it freely. */
-export const RELIEF_EXAGGERATION = 50
 export const EARTH_RADIUS = 6.371e6
 /** Radius change per metre of elevation (globe radius = 1). */
 export const METRE = RELIEF_EXAGGERATION / EARTH_RADIUS
@@ -52,6 +51,19 @@ const FACES = [
     [1, 0, 0],
   ],
 ] as const
+
+/** Atlas coordinates of a direction: the inverse of `cubeSphere`, with v = 0 on the first row of the image. */
+export function atlasUV(v: THREE.Vector3): [u: number, v: number] {
+  const [x, y, z] = [v.x, -v.z, v.y] // back to the pipeline's Z-up axes
+  const d = [x, y, z, -x, -y, -z]
+  const order = [0, 1, 3, 4, 2, 5] // axis faced by each face of FACES
+  const f = order.reduce((best, k, i) => ((d[k] ?? 0) > (d[order[best] ?? 0] ?? 0) ? i : best), 0)
+  const [N, U, V] = FACES[f] as (typeof FACES)[number]
+  const along = (a: readonly number[]) => x * (a[0] ?? 0) + y * (a[1] ?? 0) + z * (a[2] ?? 0)
+  const [s, t] = [U, V].map((a) => (Math.atan(along(a) / along(N)) * 2) / Math.PI + 0.5) as [number, number]
+  const g = config.atlas.gutter / config.atlas.face
+  return [((f % 3) + g + s * (1 - 2 * g)) / 3, 1 - (Math.floor(f / 3) + g + t * (1 - 2 * g)) / 2]
+}
 
 /** Smooth sphere carrying the pipeline's atlas UVs. Vertex order matches relief.bin. */
 export function cubeSphere(n: number) {

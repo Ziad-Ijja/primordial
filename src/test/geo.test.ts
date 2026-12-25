@@ -1,5 +1,6 @@
+import * as THREE from 'three/webgpu'
 import { expect, it } from 'vitest'
-import { cubeSphere, toLonLat, toVector } from '../globe/geo'
+import { atlasUV, cubeSphere, toLonLat, toVector } from '../globe/geo'
 
 it('round-trips longitude and latitude', () => {
   for (const [lon, lat] of [
@@ -37,5 +38,19 @@ it('builds an outward-facing unit sphere with UVs inside the atlas', () => {
     const v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]] as const
     const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]] as const
     expect(n[0] * a[0] + n[1] * a[1] + n[2] * a[2]).toBeGreaterThan(0)
+  }
+})
+
+it('finds the atlas coordinates of any direction', () => {
+  const geo = cubeSphere(7) // odd, so that no vertex sits on a face centre line by symmetry
+  const p = geo.getAttribute('position')
+  const uv = geo.getAttribute('uv')
+  const n = 8
+  for (let i = 0; i < p.count; i++) {
+    const [row, col] = [Math.floor((i % (n * n)) / n), i % n]
+    if (row % 7 === 0 || col % 7 === 0) continue // edges belong to two faces
+    const [u, v] = atlasUV(new THREE.Vector3().fromBufferAttribute(p, i))
+    expect(u).toBeCloseTo(uv.getX(i), 5)
+    expect(v).toBeCloseTo(uv.getY(i), 5)
   }
 })

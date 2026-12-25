@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ERAS } from '../data/eras'
+import silhouettes from '../data/generated/silhouettes.json'
+import { REGION_TEXTS } from '../data/regions'
 import { TAXA } from '../data/taxa'
 import { TIMESCALE } from '../data/timescale'
 
@@ -14,7 +16,7 @@ describe.each(ERAS)('$id', (era) => {
 
   it('places everything on the globe', () => {
     const points = [
-      ...era.data.continents,
+      ...era.data.regions.flatMap((r) => [r.label, r.centre]).map(([lon = 999, lat = 999]) => ({ lon, lat })),
       ...era.seas,
       era.view,
       ...Object.values(era.data.fossils).flatMap((f) => f.sites),
@@ -38,4 +40,53 @@ describe.each(ERAS)('$id', (era) => {
     expect(era.data.climate.gmstC).toBeGreaterThan(5)
     expect(era.data.climate.gmstC).toBeLessThan(35)
   })
+
+  it('describes every continent, and only those', () => {
+    const ids = era.data.regions.map((r) => r.id)
+    expect(Object.keys(REGION_TEXTS[era.id]).sort()).toEqual([...ids].sort())
+    for (const f of Object.values(era.data.fossils))
+      for (const s of f.sites) if (s.region) expect(ids).toContain(s.region)
+  })
+
+  it('measures continents consistently', () => {
+    const land = era.data.regions.reduce((n, r) => n + r.landMkm2, 0)
+    // The Earth is 510 million km²; a little land may lie too far from any plate.
+    expect(land / 5.1).toBeGreaterThan(era.data.climate.landPercent - 1.5)
+    expect(land / 5.1).toBeLessThan(era.data.climate.landPercent + 1.5)
+    for (const r of era.data.regions) {
+      const area = r.drowned ? r.landMkm2 + r.shelfMkm2 : r.landMkm2
+      expect(Math.abs(r.latitudeBands.reduce((n, a) => n + a, 0) - area)).toBeLessThan(0.1)
+      expect(r.climate.coldestMonthC).toBeLessThanOrEqual(r.climate.meanC)
+      expect(r.climate.warmestMonthC).toBeGreaterThanOrEqual(r.climate.meanC)
+      expect(r.latitudes[0]).toBeLessThan(r.latitudes[1] ?? -99)
+      for (const share of [r.today.parts, r.today.countries]) {
+        expect(share.length).toBeGreaterThan(0)
+        expect(share.reduce((n, c) => n + c.percent, 0)).toBeLessThanOrEqual(100.5)
+      }
+    }
+  })
+
+  it('dates its fossils within the window announced on the sheets', () => {
+    const [from = 0, to = 0] = era.data.fossilsMa
+    expect(era.fossilAges).toBe(`${Math.round(from)} à ${Math.round(to)} Ma`)
+    for (const f of Object.values(era.data.fossils))
+      for (const s of f.sites) {
+        expect(s.ageMa[0]).toBeGreaterThan(to)
+        expect(s.ageMa[1]).toBeLessThan(from)
+      }
+  })
+})
+
+it('keeps plants out of the Cambrian', () => {
+  expect(TAXA.cambrian.filter((t) => t.kind === 'plant')).toEqual([])
+  const cambrian = ERAS.find((e) => e.id === 'cambrian')
+  expect(cambrian?.data.regions.flatMap((r) => r.record.plants)).toEqual([])
+})
+
+it('credits every borrowed silhouette, all under a licence that allows reuse', () => {
+  const genera = Object.values(TAXA).flatMap((l) => l.map((t) => t.genus))
+  for (const [genus, c] of Object.entries(silhouettes)) {
+    expect(genera).toContain(genus)
+    if (c.page) expect(c.licence).toMatch(/creativecommons\.org\/(licenses\/by(-sa)?|publicdomain)\//)
+  }
 })

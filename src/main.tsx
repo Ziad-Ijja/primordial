@@ -1,6 +1,5 @@
-import '@fontsource-variable/literata'
-import '@fontsource/ibm-plex-sans-condensed/400.css'
-import '@fontsource/ibm-plex-sans-condensed/500.css'
+import '@fontsource-variable/archivo/wdth.css'
+import '@fontsource-variable/archivo/wdth-italic.css'
 import './index.css'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'

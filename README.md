@@ -1,6 +1,6 @@
 # Primordial
 
-Three lost Earths you can turn in your hand: the Cambrian (510 Ma), the Carboniferous (310 Ma) and the Permian (290 Ma). Each globe is a relief model computed from published elevation and climate data. Fossil sites are shown where they stood at the time.
+Three lost Earths you can turn in your hand: the Cambrian (510 Ma), the Carboniferous (310 Ma) and the Permian (290 Ma). Each globe is a relief model computed from published elevation and climate data. Point at a continent to outline it, click it to read about it: its size, latitudes and climate, the countries it has become, and the animals and plants found there. Fossil sites are shown where they stood at the time.
 
 The interface is in French.
 
@@ -39,9 +39,13 @@ A step is skipped when its code and its inputs have not changed since it last su
 | Colours of the ground, plants, sea floor | `surface.py` | 20 s (7 s for one era) |
 | Clouds | `clouds.py`, `weather.py` | 1 min |
 | Shape of the relief, plant cover, ice | `relief.py`, `maps.py` | 1 min 15 s |
-| Relief exaggeration, water, light, atmosphere | `src/globe/geo.ts`, `src/globe/materials.ts` | nothing to rebuild |
+| Outlines and figures of the continents | `plates.py`, `regions.py` | 45 s |
+| Fossils per continent | `science.py` | 10 s |
+| Relief exaggeration, water, light, atmosphere | `src/globe/exaggeration.ts`, `src/globe/materials.ts` | nothing to rebuild |
 
-The first run does everything, in about 2 min 30 s plus the downloads. Texture size is `atlas.face` in `eras.json`.
+The first run does everything, in about 3 min 30 s plus the downloads. Texture size is `atlas.face` in `eras.json`.
+
+The silhouettes in `public/life/` are fetched separately, only when a genus is added: `uv run --project pipeline python pipeline/silhouettes.py`.
 
 ## Data
 
@@ -53,12 +57,18 @@ The first run does everything, in about 2 min 30 s plus the downloads. Texture s
 | Oxygen | [GEOCARBSULFOR](https://github.com/Alexjkrause/GEOCARBSULFOR): Krause et al. 2018, Mills et al. 2023 |
 | CO₂ | GEOCARB III: Berner & Kothavala 2001 |
 | Fossil occurrences | [Paleobiology Database](https://paleobiodb.org) |
-| Ancient positions | [GPlates Web Service](https://gws.gplates.org), PALEOMAP plate model |
+| Outline of the continents, ancient positions | Scotese 2016, [PALEOMAP plate model](https://doi.org/10.5281/zenodo.10596610), read with pyGPlates |
+| Today's countries | [Natural Earth](https://www.naturalearthdata.com), 1:50m, public domain |
+| Silhouettes | [PhyloPic](https://www.phylopic.org), CC0, CC BY or CC BY-SA; each author is credited in the app |
+| Colours of the periods | [ICS chart](https://stratigraphy.org/chart) |
 
 ### What is interpretation
 
 - Relief is exaggerated 50 times.
 - Plant cover comes from the Miami productivity model (Lieth 1975), which is calibrated on modern plants. The Cambrian has none.
+- Each place belongs to the continent of the nearest plate. Where two continents are joined the limit is that of the plate model, so areas and country percentages are approximate.
+- Temperatures and rainfall of a continent are averages of a coarse climate simulation, corrected for altitude.
+- Fossil counts tell what has been published and entered in the database, not how common a genus was.
 - Surface colours are rendering choices.
 - Ridges, valleys and small bays are procedural. The PaleoDEM is rounded to 40 m, which turns coasts into staircases; smoothing it can shift a coast by about one grid cell (11 km).
 - Clouds show one invented day. They come from a simplified simulation of winds and humidity; only their mean density follows the published rainfall.

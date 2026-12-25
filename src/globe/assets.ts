@@ -1,7 +1,7 @@
 import * as THREE from 'three/webgpu'
 import config from '../../pipeline/eras.json'
 import type { EraId } from '../data/eras'
-import { cubeSphere } from './geo'
+import { atlasUV, cubeSphere } from './geo'
 
 export interface EarthAssets {
   geometry: THREE.BufferGeometry
@@ -10,7 +10,23 @@ export interface EarthAssets {
   height: THREE.Texture
   ice: THREE.Texture
   clouds: THREE.Texture
+  regions: RegionMap
 }
+
+/** Which continent each point belongs to, written by pipeline/regions.py. */
+export interface RegionMap {
+  /** Red = continent, unfiltered. */
+  id: THREE.Texture
+  /** Green = distance to the outline, blue = land or shelf, both filtered. */
+  outline: THREE.Texture
+  /** Position in the era's list of continents, or -1 in the open sea. */
+  at: (dir: THREE.Vector3) => number
+}
+/** Red step between continents, and distance at which green saturates: ID_STEP and REACH_KM in the pipeline. */
+export const ID_STEP = 20
+export const REACH_KM = 160
+/** Small islands stay easy to point at: the sea counts as theirs up to this distance. */
+const SNAP_KM = 60
 
 const cache = new Map<EraId, Promise<EarthAssets>>()
 const images = new THREE.TextureLoader()
@@ -21,6 +37,27 @@ async function texture(url: string, color = false) {
   t.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace
   t.anisotropy = 8
   return t
+}
+
+async function regionMap(url: string): Promise<RegionMap> {
+  const outline = await texture(url)
+  outline.generateMipmaps = false
+  outline.minFilter = THREE.LinearFilter
+  const id = outline.clone()
+  id.minFilter = id.magFilter = THREE.NearestFilter
+  id.anisotropy = 1
+  const image = outline.image as HTMLImageElement
+  const canvas = new OffscreenCanvas(image.width, image.height)
+  const context = canvas.getContext('2d', { willReadFrequently: true }) as OffscreenCanvasRenderingContext2D
+  context.drawImage(image, 0, 0)
+  const { data, width, height } = context.getImageData(0, 0, image.width, image.height)
+  const at = (dir: THREE.Vector3) => {
+    const [u, v] = atlasUV(dir)
+    const i = (Math.floor(v * height) * width + Math.floor(u * width)) * 4
+    const [r = 0, g = 0, b = 0] = data.subarray(i, i + 3)
+    return b > 127 || g > 128 - (SNAP_KM / REACH_KM) * 127 ? Math.round(r / ID_STEP) - 1 : -1
+  }
+  return { id, outline, at }
 }
 
 const sphere = cubeSphere(config.meshSubdivisions)
@@ -49,13 +86,15 @@ export function loadEarth(era: EraId): Promise<EarthAssets> {
     texture(`${dir}/height.webp`),
     texture(`${dir}/ice.webp`),
     texture(`${dir}/clouds.webp`),
-  ]).then(([geometry, albedo, slope, height, ice, clouds]) => ({
+    regionMap(`${dir}/regions.webp`),
+  ]).then(([geometry, albedo, slope, height, ice, clouds, regions]) => ({
     geometry,
     albedo,
     slope,
     height,
     ice,
     clouds,
+    regions,
   }))
   cache.set(era, job)
   job.catch(() => cache.delete(era))

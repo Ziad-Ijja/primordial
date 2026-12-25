@@ -1,13 +1,28 @@
 @import "tailwindcss";
 
-@theme {
-  --font-serif: "Literata Variable", Georgia, serif;
-  --font-sans: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
+/*
+ * The interface is built like the official stratigraphic chart: flat blocks of the period's colour,
+ * dark text on them. --era, --stage and --ink come from the era on screen (see App.tsx).
+ */
+@theme inline {
+  --font-sans: "Archivo Variable", "Arial Narrow", sans-serif;
   --color-void: #030406;
-  --color-bone: #ece7db;
-  --color-ash: #a9a89f;
-  --color-line: #ffffff24;
-  --color-amber: #ffc24d;
+  --color-bone: #f1eee6;
+  --color-panel: #1b1d20;
+  --color-sun: #ffd21a;
+  --color-era: var(--era);
+  --color-stage: var(--stage);
+  --color-ink: var(--ink);
+  --color-soft: color-mix(in oklab, var(--ink) 82%, var(--stage));
+  --color-rule: color-mix(in oklab, var(--ink) 26%, var(--stage));
+  --color-wash: color-mix(in oklab, var(--ink) 9%, var(--stage));
+}
+
+:root {
+  color-scheme: dark;
+  /* Same values as SHEET and TIMELINE in Globe.tsx. */
+  --sheet: 432px;
+  --timeline: 76px;
 }
 
 @layer base {
@@ -21,21 +36,75 @@
     color: var(--color-bone);
     font-family: var(--font-sans);
     font-size: 16px;
-    line-height: 1.45;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
   }
-  button {
+  button,
+  input[type="range"] {
     cursor: pointer;
+    touch-action: manipulation;
   }
   :focus-visible {
-    outline: 2px solid var(--color-amber);
-    outline-offset: 3px;
-    border-radius: 2px;
+    outline: 3px solid currentColor;
+    outline-offset: 2px;
+  }
+  [tabindex="-1"]:focus {
+    outline: none;
   }
   ::selection {
-    background: var(--color-amber);
+    background: var(--color-sun);
     color: #000;
   }
+}
+
+.sheet {
+  color-scheme: light;
+  background: var(--stage);
+  color: var(--ink);
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-rule) transparent;
+}
+
+.sheet h2 {
+  font-size: 1.375rem;
+  line-height: 1.2;
+  font-weight: 700;
+  font-stretch: 88%;
+  text-wrap: balance;
+}
+
+.link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+.link:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* A row that opens something: the whole width answers. */
+.row {
+  display: grid;
+  width: calc(100% + 1.5rem);
+  margin-inline: -0.75rem;
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  align-items: center;
+}
+.row:hover,
+.row[data-on] {
+  background: var(--ink);
+  color: var(--stage);
+}
+.row:hover .text-soft,
+.row[data-on] .text-soft {
+  color: inherit;
+}
+
+.silhouette {
+  display: block;
+  background: currentColor;
+  mask: var(--image) center / contain no-repeat;
 }
 
 .map-label {
@@ -45,69 +114,95 @@
   opacity: 0;
   white-space: nowrap;
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 650;
   color: #fff;
   text-shadow:
-    0 0 3px #000c,
-    0 1px 10px #000a;
+    0 0 3px #000d,
+    0 0 12px #000a;
+}
+.map-label[data-on] {
+  color: var(--color-sun);
 }
 .map-label-sea {
-  font-family: var(--font-serif);
   font-style: italic;
   font-weight: 400;
+  font-stretch: 112%;
   color: #bfd9ea;
 }
 
-.toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 2rem;
-  color: var(--color-ash);
+.tooltip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: 17rem;
+  padding: 0.5rem 0.75rem 0.625rem;
+  background: var(--color-sun);
+  color: #171200;
+  opacity: 0;
+  pointer-events: none;
+  line-height: 1.3;
 }
-.toggle::before {
-  content: "";
-  width: 0.625rem;
-  height: 0.625rem;
-  border-radius: 50%;
-  border: 1.5px solid currentColor;
+.tooltip strong {
+  display: block;
+  font-size: 1.125rem;
+  font-weight: 750;
 }
-.toggle[aria-pressed="true"] {
+.tooltip span {
+  font-size: 0.875rem;
+}
+@media (hover: none) {
+  .tooltip {
+    display: none;
+  }
+}
+
+.layer {
+  min-height: 2.5rem;
+  padding: 0 0.875rem;
+  background: var(--color-panel);
   color: var(--color-bone);
+  font-weight: 550;
+  white-space: nowrap;
 }
-.toggle[aria-pressed="true"]::before {
+.layer:hover {
+  background: #33363b;
+}
+.layer[aria-pressed="true"] {
   background: var(--color-bone);
+  color: #111;
 }
-.toggle:hover {
-  color: #fff;
+.layer[aria-pressed="true"]:hover {
+  background: #fff;
+}
+.layer:focus-visible {
+  outline-color: var(--color-sun);
+  position: relative;
 }
 
 input[type="range"] {
   accent-color: var(--color-bone);
-  height: 2rem;
 }
 
 dialog::backdrop {
-  background: #000a;
+  background: #000b;
 }
 
-/* Black margins around the globe, so text never sits on stars or terrain when zoomed in. */
-@media (width >= 64rem) {
-  .frame {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background:
-      linear-gradient(to right, var(--color-void) 19rem, transparent 25rem),
-      linear-gradient(to left, var(--color-void) 17rem, transparent 23rem),
-      linear-gradient(to top, var(--color-void) 6.5rem, transparent 10rem);
-  }
-  .panel-fade {
-    mask-image: linear-gradient(to top, transparent, #000 3rem);
+@media (width < 64rem) {
+  .layer {
+    padding: 0 0.5rem;
+    font-stretch: 75%;
+    text-align: center;
   }
 }
 
-.scroll-quiet {
-  scrollbar-width: thin;
-  scrollbar-color: #ffffff30 transparent;
+@media (prefers-reduced-motion: no-preference) {
+  .sheet-body {
+    animation: arrive 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @keyframes arrive {
+    from {
+      transform: translateX(14px);
+      opacity: 0.3;
+    }
+  }
 }

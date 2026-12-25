@@ -16,7 +16,8 @@ import {
   SUN_INTENSITY,
   world,
 } from './materials'
-import { FossilSites, Graticule, Stars } from './overlays'
+import { Coasts, FossilSites, Graticule, Stars } from './overlays'
+import { Pointer } from './pointer'
 
 const cloudSphere = cubeSphere(64)
 /** Mountains cast shadows; phones get a coarser map. */
@@ -56,9 +57,11 @@ function Earths() {
     }
   }, [era])
 
+  const highlight = useRef<THREE.Mesh>(null)
   useFrame((_, dt) => {
     const top = stack.at(-1)
     if (!top) return
+    if (highlight.current) highlight.current.visible = world.hoverOn.value + world.selectOn.value > 0.01
     const p = top.layer.progress
     if (p.value < 1) p.value = reducedMotion ? 1 : Math.min(1, p.value + Math.min(dt, 0.05) / 1.6)
     const old = stack.length > 1 ? stack[0] : undefined
@@ -68,15 +71,26 @@ function Earths() {
       if (p.value >= 1) {
         old.layer.ground.dispose()
         old.layer.cloud.dispose()
+        old.layer.highlight.dispose()
         setStack([top])
       }
     }
   })
 
-  return stack.map(({ era, geometry, layer }) => (
+  return stack.map(({ era, geometry, layer }, i) => (
     <group key={era}>
       <mesh geometry={geometry} material={layer.ground} frustumCulled={false} castShadow receiveShadow />
       <mesh geometry={cloudSphere} material={layer.cloud} scale={CLOUD_RADIUS} renderOrder={1} />
+      {i === stack.length - 1 && (
+        <mesh
+          ref={highlight}
+          geometry={geometry}
+          material={layer.highlight}
+          frustumCulled={false}
+          renderOrder={2}
+          visible={false}
+        />
+      )}
     </group>
   ))
 }
@@ -90,6 +104,19 @@ function Atmosphere() {
   )
 }
 
+/** Space taken by the interface on wide screens, in pixels; same values as in index.css. */
+const SHEET = 432
+const TIMELINE = 76
+
+const FOV = 38
+
+/** Distance at which the globe fills nine tenths of the room left by the interface. */
+function fitDistance(width: number, height: number, wide: boolean) {
+  const room = wide ? Math.min(width - SHEET, height - TIMELINE) : Math.min(width, height)
+  const half = Math.atan(((0.9 * room) / height) * Math.tan(THREE.MathUtils.degToRad(FOV / 2)))
+  return THREE.MathUtils.clamp(1 / Math.sin(half), 2.5, 8)
+}
+
 const UP = new THREE.Vector3(0, 1, 0)
 
 /** Camera moves and lighting. The sun trails the camera so the visible face is always lit from the side. */
@@ -98,36 +125,53 @@ function Rig() {
   const sun = useRef<THREE.DirectionalLight>(null)
   const target = useRef<THREE.Vector3 | null>(null)
   const era = useStore((s) => s.era)
+  const region = useStore((s) => s.region)
   const taxon = useStore((s) => s.taxon)
-  const portrait = useThree((s) => s.size.width < s.size.height)
+  const { width, height } = useThree((s) => s.size)
+  const wide = innerWidth >= 1024
+  const far = fitDistance(width, height, wide)
+  const lastEra = useRef<EraId | null>(null)
+  const zoom = useRef<number | null>(null)
 
   useEffect(() => {
     const { view, data } = eraById(era)
-    const sites = taxon ? (data.fossils[taxon]?.sites ?? []) : []
-    if (sites.length) {
+    const found = data.regions.find((r) => r.id === region)
+    const all = taxon ? (data.fossils[taxon]?.sites ?? []) : []
+    const local = all.filter((s) => s.region === region)
+    const sites = local.length ? local : all
+    // Close enough to fill the view with the continent, never so close that its neighbours are lost.
+    zoom.current = found && !taxon ? Math.min((1.9 + found.radiusDeg / 25) * (far / 3.7), far) : far
+    if (found && !taxon) {
+      const [lon = 0, lat = 0] = found.centre
+      target.current = toVector(lon, lat)
+    } else if (sites.length) {
       // Aim at the site with the most neighbours rather than at a mean that may fall in an ocean.
       const v = sites.map((s) => toVector(s.lon, s.lat))
       const score = v.map((a) => v.reduce((n, b) => n + Math.exp((a.dot(b) - 1) * 12), 0))
       target.current = (v[score.indexOf(Math.max(...score))] as THREE.Vector3).clone()
-    } else if (!taxon) target.current = toVector(view.lon, view.lat)
-  }, [era, taxon])
+    } else {
+      // Coming back from a continent only steps away from it.
+      target.current = lastEra.current === era ? null : toVector(view.lon, view.lat)
+    }
+    lastEra.current = era
+  }, [era, region, taxon, far])
 
   useEffect(() => {
-    camera.position.setLength(portrait ? 4.6 : 3.7)
-  }, [camera, portrait])
+    camera.position.setLength(far)
+  }, [camera, far])
 
-  // On wide screens the timeline covers the bottom; centre the globe in what is left.
-  const { width, height } = useThree((s) => s.size)
+  // On wide screens the sheet covers the left and the timeline the bottom; centre the globe in what is left.
   useEffect(() => {
     if (!(camera instanceof THREE.PerspectiveCamera)) return
-    if (width >= 1024) camera.setViewOffset(width, height, 0, 62, width, height)
+    if (wide) camera.setViewOffset(width, height, -SHEET / 2, TIMELINE / 2, width, height)
     else camera.clearViewOffset()
-  }, [camera, width, height])
+  }, [camera, width, height, wide])
 
   useEffect(() => {
     if (!controls) return
     const stop = () => {
       target.current = null
+      zoom.current = null
     }
     const c = controls as unknown as THREE.EventDispatcher<{ start: object }>
     c.addEventListener('start', stop)
@@ -140,6 +184,13 @@ function Rig() {
   )
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05)
+    if (zoom.current) {
+      const r = camera.position.length()
+      camera.position.setLength(
+        reducedMotion ? zoom.current : r + (zoom.current - r) * (1 - Math.exp(-dt * 2.6)),
+      )
+      if (Math.abs(zoom.current - r) < 0.005) zoom.current = null
+    }
     if (target.current) {
       const r = camera.position.length()
       const now = dir.copy(camera.position).normalize()
@@ -150,13 +201,14 @@ function Rig() {
         // Interpolating longitude and latitude keeps north up during the move.
         const a = new THREE.Spherical().setFromVector3(now)
         const b = new THREE.Spherical().setFromVector3(target.current)
+        b.phi = THREE.MathUtils.clamp(b.phi, 0.12, Math.PI - 0.12)
         const d = THREE.MathUtils.euclideanModulo(b.theta - a.theta + Math.PI, Math.PI * 2) - Math.PI
         a.theta += d * k
-        a.phi = THREE.MathUtils.clamp(a.phi + (b.phi - a.phi) * k, 0.12, Math.PI - 0.12)
+        a.phi += (b.phi - a.phi) * k
         a.radius = r
         camera.position.setFromSpherical(a)
         camera.lookAt(0, 0, 0)
-        if (Math.abs(d) < 0.004) target.current = null
+        if (Math.hypot(d, b.phi - a.phi) < 0.004) target.current = null
       }
     }
     dir.copy(camera.position).normalize()
@@ -194,7 +246,7 @@ function Rig() {
 }
 
 function Controls() {
-  const rotate = useStore((s) => s.rotate && !s.taxon)
+  const rotate = useStore((s) => s.rotate && !s.taxon && !s.region && !s.hovered)
   return (
     <OrbitControls
       makeDefault
@@ -204,7 +256,7 @@ function Controls() {
       rotateSpeed={0.45}
       zoomSpeed={0.6}
       minDistance={1.55}
-      maxDistance={6}
+      maxDistance={8}
       autoRotate={rotate && !reducedMotion}
       autoRotateSpeed={0.22}
     />
@@ -219,7 +271,7 @@ export default function Globe() {
   return (
     <Canvas
       shadows="percentage"
-      camera={{ position: start, fov: 38, near: 0.05, far: 200 }}
+      camera={{ position: start, fov: FOV, near: 0.05, far: 200 }}
       dpr={[1, 2]}
       gl={async (props) => {
         const force = new URLSearchParams(location.search).has('webgl')
@@ -240,7 +292,9 @@ export default function Globe() {
       <Earths />
       <Atmosphere />
       <Graticule />
+      <Coasts />
       <FossilSites />
+      <Pointer />
       <LabelProjector />
       <Controls />
     </Canvas>
