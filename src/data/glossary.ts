@@ -161,7 +161,7 @@ export const GLOSSARY: Term[] = [
     name: 'Archéocyathes',
     kind: 'Éponges disparues',
     forms: 'archéocyathes?',
-    text: 'Fossiles calcaires en forme de coupe, connus seulement au Cambrien. Ce sont les premiers animaux bâtisseurs de récifs. Leur place parmi les éponges a longtemps été débattue.',
+    text: 'Fossiles calcaires en forme de coupe, connus seulement au Cambrien. Ils comptent parmi les premiers animaux bâtisseurs de récifs. Leur place parmi les éponges a longtemps été débattue.',
     links: [pbdb(146770), wiki('Archaeocyatha')],
   },
   {

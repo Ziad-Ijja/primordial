@@ -92,13 +92,13 @@ export const ERAS: Era[] = [
     stage: 'étage 4',
     title: 'La vie est dans la mer, les continents sont nus',
     text: [
-      'La plupart des grands groupes d’animaux sont apparus en quelques dizaines de millions d’années. Presque tous vivent sur les plateaux marins peu profonds qui bordent Laurentia et le Gondwana.',
-      'Aucune plante terrestre n’est connue avant l’Ordovicien. Les continents sont montrés en roche et en sédiments nus, sans calotte glaciaire.',
+      'La plupart des grands groupes d’animaux viennent d’apparaître, en quelques dizaines de millions d’années. Presque tous vivent sur les plateaux marins peu profonds qui bordent Laurentia et le Gondwana.',
+      'Aucune plante terrestre n’est connue avant l’Ordovicien. Le globe montre donc des continents de roche et de sédiments nus, sans calotte glaciaire.',
     ],
     caveat:
-      'Carte la moins sûre des trois : aucun plancher océanique de cet âge n’a survécu, et la longitude des continents est mal contrainte.',
+      'C’est la carte la moins sûre des trois : aucun plancher océanique de cet âge n’a survécu, et la longitude des continents est mal contrainte.',
     fossilAges: '521 à 485 Ma',
-    oxygenNote: 'Oxygène selon la version 2018 du modèle : 2 à 11 %.',
+    oxygenNote: 'La version 2018 du modèle donne 2 à 11 % d’oxygène.',
     seas: [
       { name: 'Panthalassa', lon: -120, lat: 38 },
       { name: 'Océan Iapétus', lon: -46, lat: -45 },
@@ -118,7 +118,7 @@ export const ERAS: Era[] = [
     caveat:
       'L’étendue des glaces est débattue : une calotte continue, comme ici d’après Scotese, ou plusieurs centres glaciaires séparés.',
     fossilAges: '323 à 299 Ma',
-    oxygenNote: 'Oxygène selon d’autres modèles : 25 à 30 %.',
+    oxygenNote: 'D’autres modèles donnent 25 à 30 % d’oxygène.',
     seas: [
       { name: 'Panthalassa', lon: -130, lat: 5 },
       { name: 'Paléotéthys', lon: 52, lat: -8 },
@@ -138,7 +138,7 @@ export const ERAS: Era[] = [
     caveat:
       'La simulation climatique utilisée pour cet âge est froide et sèche ; d’autres reconstructions donnent une Terre un peu plus chaude.',
     fossilAges: '299 à 272 Ma',
-    oxygenNote: 'Oxygène selon d’autres modèles : 25 à 30 %.',
+    oxygenNote: 'D’autres modèles donnent 25 à 30 % d’oxygène.',
     seas: [
       { name: 'Panthalassa', lon: -120, lat: 5 },
       { name: 'Paléotéthys', lon: 58, lat: -5 },

@@ -31,12 +31,12 @@ export const REGION_TEXTS: Record<EraId, Record<string, RegionText>> = {
     },
     siberia: {
       name: 'Sibérie',
-      text: 'Un continent à part, posé sur l’équateur et noyé à près des trois quarts sous une mer chaude. Peu avant la date de la carte, des éponges calcaires, les archéocyathes, y ont bâti parmi les premiers récifs animaux connus.',
+      text: 'Un continent à part, posé sur l’équateur et noyé à près des trois quarts sous une mer chaude. Peu avant la date de la carte, des éponges calcaires, les archéocyathes, y ont bâti certains des premiers récifs animaux connus.',
       source: `${MAP} ; Zhuravlev et al. 2015`,
     },
     gondwana: {
       name: 'Gondwana',
-      text: 'Le géant de l’époque. Il réunit les futures Afrique, Amérique du Sud, Antarctique, Australie, Inde et Arabie, avec une partie du sud de l’Europe. Il va du pôle Sud jusqu’au-delà du tropique nord.',
+      text: 'Le plus grand continent de l’époque. Il réunit les futures Afrique, Amérique du Sud, Antarctique, Australie, Inde et Arabie, avec une partie du sud de l’Europe. Il va du pôle Sud jusqu’au-delà du tropique nord.',
       note: 'Sur une telle étendue, la moyenne de température dit peu de chose : regardez plutôt les écarts d’un lieu à l’autre.',
       source: MAP,
     },
@@ -96,7 +96,7 @@ export const REGION_TEXTS: Record<EraId, Record<string, RegionText>> = {
     },
     'north-china': {
       name: 'Chine du Nord',
-      text: 'Une île-continent tropicale. À Xiaheyan, dans le Ningxia, des argiles ont conservé des insectes par milliers, dont de très grands parents des libellules.',
+      text: 'Une île-continent tropicale. À Xiaheyan, dans le Ningxia, des argiles ont conservé des insectes par milliers, dont Shenzhousia, un très grand parent des libellules.',
       note: 'L’âge exact de Xiaheyan est discuté, entre 320 et 307 millions d’années environ.',
       source: `${MAP} ; Li et al. 2013 ; Trümper et al. 2020`,
     },
@@ -127,7 +127,7 @@ export const REGION_TEXTS: Record<EraId, Record<string, RegionText>> = {
     },
     kazakhstania: {
       name: 'Kazakhstania',
-      text: 'Prise entre l’Oural et la Sibérie, elle a perdu ses océans. La simulation donne un intérieur sec, loin de toute mer.',
+      text: 'Prise entre l’Oural et la Sibérie, elle a vu se fermer les mers qui l’entouraient. La simulation donne un intérieur sec, loin de toute mer.',
       source: `${MAP} ; Wilhem et al. 2012`,
     },
     amuria: {
@@ -137,13 +137,13 @@ export const REGION_TEXTS: Record<EraId, Record<string, RegionText>> = {
     },
     tarim: {
       name: 'Tarim',
-      text: 'Au moment même de cette carte, vers 290 millions d’années, des volcans couvrent le Tarim de basalte sur plus de 200 000 km². Ces coulées dorment aujourd’hui sous le désert du Taklamakan.',
+      text: 'Au moment même de cette carte, vers 290 millions d’années, des volcans couvrent le Tarim de basalte sur plus de 200 000 km². Ces coulées sont aujourd’hui enfouies sous le désert du Taklamakan.',
       note: 'La surface d’origine est mal connue : elle est déduite de forages et de mesures géophysiques.',
       source: `${MAP} ; Li et al. 2012`,
     },
     'north-china': {
       name: 'Chine du Nord',
-      text: 'Une île-continent verte, refuge des forêts à charbon qui disparaissent ailleurs. À Wuda, en Mongolie-Intérieure, une pluie de cendres a figé une forêt sur place il y a 298 millions d’années.',
+      text: 'Une île-continent où poussent encore les forêts à charbon, en recul en Europe et en Amérique. À Wuda, en Mongolie-Intérieure, une pluie de cendres a figé une forêt sur place il y a 298 millions d’années.',
       source: `${MAP} ; Wang et al. 2012`,
     },
     'south-china': {
