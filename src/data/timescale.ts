@@ -13,3 +13,16 @@ export const TIMESCALE = [
   { name: 'Néogène', from: 23.04, color: '#ffe619' },
   { name: 'Quaternaire', from: 2.58, color: '#f9f97f' },
 ] as const
+
+/** Eras of the Phanerozoic, same chart. Each one runs to the start of the next. */
+export const ERATHEMS = [
+  { name: 'Paléozoïque', from: 538.8 },
+  { name: 'Mésozoïque', from: 251.902 },
+  { name: 'Cénozoïque', from: 66 },
+] as const
+
+/** Start and end of a period, in Ma. */
+export function boundsOf(era: string) {
+  const i = TIMESCALE.findIndex((p) => 'era' in p && p.era === era)
+  return { from: TIMESCALE[i]?.from ?? 0, to: TIMESCALE[i + 1]?.from ?? 0 }
+}

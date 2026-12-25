@@ -3,7 +3,7 @@ import { eraById } from './data/eras'
 import { REGION_TEXTS } from './data/regions'
 import { LabelLayer, Tooltip } from './globe/dom'
 import { useStore } from './store'
-import { Sheet } from './ui/Sheet'
+import { Catalogue } from './ui/catalogue/Catalogue'
 import { Timeline } from './ui/Timeline'
 import { ViewControls } from './ui/ViewControls'
 
@@ -24,7 +24,7 @@ function Notice({ children }: { children: ReactNode }) {
   return (
     <p
       role="status"
-      className="absolute top-1/2 left-1/2 max-w-xs -translate-1/2 bg-bone px-4 py-2 text-center font-medium text-black lg:left-[calc(50%+var(--sheet)/2)]"
+      className="absolute top-1/2 left-1/2 max-w-xs -translate-1/2 bg-void px-4 py-2 text-center text-bone lg:left-[calc(50%+var(--sheet)/2)]"
     >
       {children}
     </p>
@@ -44,10 +44,7 @@ export function App() {
   }, [id, era, region, taxon])
 
   return (
-    <div
-      style={{ '--era': era.color, '--stage': era.stageColor, '--ink': era.ink } as React.CSSProperties}
-      className="flex min-h-full flex-col lg:relative lg:block lg:h-full lg:overflow-hidden"
-    >
+    <div className="flex min-h-full flex-col lg:relative lg:block lg:h-full lg:overflow-hidden">
       <Timeline />
       <main className="sticky top-14 z-10 h-[46svh] shrink-0 touch-none bg-void lg:absolute lg:inset-0 lg:z-0 lg:h-auto">
         <GlobeBoundary>
@@ -60,7 +57,7 @@ export function App() {
         {error ? <Notice>{error}</Notice> : shown !== id && <Notice>Chargement du globe…</Notice>}
       </main>
       <ViewControls />
-      <Sheet />
+      <Catalogue />
     </div>
   )
 }

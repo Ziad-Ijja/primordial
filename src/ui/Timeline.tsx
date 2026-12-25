@@ -1,61 +1,112 @@
 import { eraById } from '../data/eras'
-import { TIMESCALE } from '../data/timescale'
+import { ERATHEMS, TIMESCALE } from '../data/timescale'
 import { useStore } from '../store'
 import { fr } from './format'
 
 const START = TIMESCALE[0].from
 
-/** The Phanerozoic to scale, in the colours of the official chart. The three mapped periods are buttons. */
-export function Timeline() {
+/** Share of the width on phones: the mapped periods need room for a finger, the others only keep their place. */
+const NARROW = { mapped: 24, other: 1.5 }
+
+const PERIODS = TIMESCALE.map((p, i) => ({
+  ...p,
+  to: TIMESCALE[i + 1]?.from ?? 0,
+  id: 'era' in p ? p.era : null,
+}))
+type Period = (typeof PERIODS)[number]
+
+const SCALE = ERATHEMS.map((e, i) => {
+  const to = ERATHEMS[i + 1]?.from ?? 0
+  return { ...e, to, periods: PERIODS.filter((p) => p.from <= e.from && p.from > to) }
+})
+
+const narrow = (p: Period) => (p.id ? NARROW.mapped : NARROW.other)
+
+const share = (time: number, onPhone: number) =>
+  ({ '--time': time, '--narrow': onPhone }) as React.CSSProperties
+
+function PeriodCell({ period: p }: { period: Period }) {
   const era = useStore((s) => s.era)
   const open = useStore((s) => s.open)
+  const range = `${p.name}, ${fr(p.from, 1)} à ${fr(p.to, 1)}\u00a0Ma`
+  const content = (
+    <>
+      <span
+        className={`period-band whole h-8 leading-8 lg:h-6 lg:text-[0.8125rem] lg:leading-6 ${p.id ? '' : 'max-lg:text-transparent'}`}
+      >
+        <span>{p.name}</span>
+      </span>
+      <span
+        className={`period-date whole h-5 text-xs leading-5 text-soft tabular-nums ${p.id ? '' : 'max-lg:invisible'}`}
+      >
+        <span>{fr(p.from, 1)}</span>
+        <span>Ma</span>
+      </span>
+    </>
+  )
+  const { id } = p
+  const style = { '--ics': p.color } as React.CSSProperties
+  if (!id)
+    return (
+      <div className="period" style={style} title={`${range}. Pas encore de globe pour cette période.`}>
+        {content}
+      </div>
+    )
+  return (
+    <button
+      type="button"
+      className="period"
+      style={style}
+      title={range}
+      aria-current={id === era ? 'true' : undefined}
+      onClick={() => open({ era: id, region: null, taxon: null })}
+    >
+      {content}
+    </button>
+  )
+}
+
+/** The Phanerozoic to scale: eras, periods, and the exact age of the globe on screen. Mapped periods are buttons. */
+export function Timeline() {
+  const { mapMa } = eraById(useStore((s) => s.era)).data
   return (
     <nav
       aria-label="Échelle des temps géologiques"
-      className="sticky top-0 z-30 bg-void lg:absolute lg:inset-x-0 lg:top-auto lg:bottom-0"
+      className="paper sticky top-0 z-30 border-b border-rule lg:absolute lg:inset-x-0 lg:top-auto lg:bottom-0 lg:h-(--timeline) lg:border-t lg:border-b-0"
     >
-      <ol className="flex h-14 gap-px lg:h-(--timeline)">
-        {TIMESCALE.map((p, i) => {
-          const to = TIMESCALE[i + 1]?.from ?? 0
-          const id = 'era' in p ? p.era : null
-          const wide = p.from - to > 40
-          const share = { flexGrow: ((p.from - to) / START) * 100, flexBasis: 0 }
-          if (!id)
-            return (
-              <li
-                key={p.name}
-                style={{ ...share, background: `color-mix(in oklab, ${p.color} 34%, #0b0c0e)` }}
-                title={`${p.name}, à partir de ${fr(p.from, 1)} millions d’années`}
-                className="flex min-w-0 flex-col justify-between overflow-hidden px-2.5 py-2 text-sm max-xl:[font-stretch:75%] text-bone/85 max-lg:grow-[1.5]! max-lg:p-0"
-              >
-                <span className={`truncate max-lg:hidden ${wide ? '' : 'lg:invisible'}`}>{p.name}</span>
-                <span className={`text-bone/65 tabular-nums max-lg:hidden ${wide ? '' : 'lg:invisible'}`}>
-                  {fr(p.from)}
-                </span>
-              </li>
-            )
-          const e = eraById(id)
-          const active = id === era
-          return (
-            <li key={p.name} style={share} className="relative min-w-0 max-lg:grow-[24]!">
-              <button
-                type="button"
-                aria-current={active ? 'true' : undefined}
-                onClick={() => open({ era: id, region: null, taxon: null })}
-                style={{ background: p.color, color: e.ink }}
-                className={`absolute inset-x-0 bottom-0 flex flex-col justify-between px-2.5 py-2 text-left transition-[top] duration-200 focus-visible:z-10 focus-visible:outline-sun motion-reduce:transition-none ${active ? 'top-0 lg:-top-4' : 'top-0 hover:lg:-top-1.5'}`}
-              >
-                <span
-                  className={`truncate max-lg:text-[0.9375rem] max-xl:[font-stretch:70%] ${active ? 'font-extrabold xl:text-lg' : 'font-semibold'}`}
+      <ol className="flex">
+        {SCALE.map((e, i) => (
+          <li
+            key={e.name}
+            className={`span ${i ? 'border-l border-ink' : ''}`}
+            style={share(
+              e.from - e.to,
+              e.periods.reduce((n, p) => n + narrow(p), 0),
+            )}
+          >
+            <span className="hidden h-[1.0625rem] justify-center font-serif text-sm leading-[1.0625rem] lg:flex">
+              {e.name}
+            </span>
+            <ol className="flex">
+              {e.periods.map((p, k) => (
+                <li
+                  key={p.name}
+                  className={`span ${k ? 'border-l border-earth/50' : ''}`}
+                  style={share(p.from - p.to, narrow(p))}
                 >
-                  {p.name}
-                </span>
-                <span className="text-sm tabular-nums max-lg:hidden">{fr(p.from)}</span>
-              </button>
-            </li>
-          )
-        })}
+                  <PeriodCell period={p} />
+                </li>
+              ))}
+            </ol>
+          </li>
+        ))}
       </ol>
+      <p
+        className="pointer-events-none absolute top-0 hidden h-[1.0625rem] border-l-2 border-ink pl-1.5 text-xs leading-[1.0625rem] font-semibold whitespace-nowrap tabular-nums transition-[left] duration-500 motion-reduce:transition-none lg:block"
+        style={{ left: `${(100 * (START - mapMa)) / START}%` }}
+      >
+        Globe à {fr(mapMa)}&nbsp;Ma
+      </p>
     </nav>
   )
 }

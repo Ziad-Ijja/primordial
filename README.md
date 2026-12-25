@@ -22,6 +22,14 @@ The browser needs WebGPU or WebGL 2. Add `?webgl` to the address to force WebGL 
 - React 19, TypeScript, Vite, Tailwind CSS 4, Zustand, Biome, Vitest
 - Python with uv (NumPy, Numba) for the Earth pipeline
 
+## Interface
+
+The page is ivory, with the catalogue on the left and the time scale at the bottom. The globe sits on black. Colours and typefaces are the tokens at the top of `src/index.css`.
+
+The catalogue (`src/ui/catalogue/`) follows the navigation: time, place, organism. Each level is a function that returns a `View` (`view.ts`): a title, a summary and chapters. To add content, add a chapter; to add a level, add a view. The arrow at the top goes back to the previous record, with its chapter and position. `Remark` labels what is simulated, uncertain or debated, so that it is not read as an established fact.
+
+Texts are plain strings: `words.ts` finds the continents, the genera and the words of the glossary (`src/data/glossary.ts`) in them and links the first mention of each. Continents and genera lead to their record, the other words to a short notice with reference links. To add a word, add an entry to the glossary.
+
 ## Rebuild the Earths
 
 The finished files are in `public/earth/`. You only need this to change them. It requires [uv](https://docs.astral.sh/uv/).
@@ -45,7 +53,13 @@ A step is skipped when its code and its inputs have not changed since it last su
 
 The first run does everything, in about 3 min 30 s plus the downloads. Texture size is `atlas.face` in `eras.json`.
 
-The silhouettes in `public/life/` are fetched separately, only when a genus is added: `uv run --project pipeline python pipeline/silhouettes.py`.
+Pictures and reference links of the genera are fetched separately, only when a genus is added:
+
+```bash
+uv run --project pipeline python pipeline/pictures.py      # photographs, reconstructions and artists' views, listed in CHOICES
+uv run --project pipeline python pipeline/references.py    # Paleobiology Database and Wikipedia pages
+uv run --project pipeline python pipeline/leaves.py        # diagrams of two leaves that have no free picture
+```
 
 ## Data
 
@@ -59,7 +73,7 @@ The silhouettes in `public/life/` are fetched separately, only when a genus is a
 | Fossil occurrences | [Paleobiology Database](https://paleobiodb.org) |
 | Outline of the continents, ancient positions | Scotese 2016, [PALEOMAP plate model](https://doi.org/10.5281/zenodo.10596610), read with pyGPlates |
 | Today's countries | [Natural Earth](https://www.naturalearthdata.com), 1:50m, public domain |
-| Silhouettes | [PhyloPic](https://www.phylopic.org), CC0, CC BY or CC BY-SA; each author is credited in the app |
+| Pictures of the genera | [Wikimedia Commons](https://commons.wikimedia.org), free licences only; each author is credited next to the picture |
 | Colours of the periods | [ICS chart](https://stratigraphy.org/chart) |
 
 ### What is interpretation
@@ -70,6 +84,8 @@ The silhouettes in `public/life/` are fetched separately, only when a genus is a
 - Temperatures and rainfall of a continent are averages of a coarse climate simulation, corrected for altitude.
 - Fossil counts tell what has been published and entered in the database, not how common a genus was.
 - Surface colours are rendering choices.
+- Reconstructions of animals and plants are their authors' interpretations. Each caption says whether the picture shows a fossil, a reconstruction or an artist's view, whose setting and behaviour are imagined.
+- A genus without a free picture is shown by a close relative, named in the caption.
 - Ridges, valleys and small bays are procedural. The PaleoDEM is rounded to 40 m, which turns coasts into staircases; smoothing it can shift a coast by about one grid cell (11 km).
 - Clouds show one invented day. They come from a simplified simulation of winds and humidity; only their mean density follows the published rainfall.
 - The PaleoDEMs have a mismatch at 180° and at the poles; it is smoothed over 3° along the meridian and within 9° of the poles.

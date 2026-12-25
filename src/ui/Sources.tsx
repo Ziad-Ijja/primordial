@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { RELIEF_EXAGGERATION } from '../globe/exaggeration'
-import { CREDITS, licenceName } from './figures'
+import { PICTURES } from './pictures'
 
 const DATA = [
   {
@@ -46,27 +46,23 @@ const DATA = [
   },
 ]
 
-const DRAWINGS = Object.entries(CREDITS).filter(([, c]) => c.page)
+const PHOTOGRAPHED = Object.entries(PICTURES).filter(([, list]) => list.length)
 
 export function Sources() {
   const dialog = useRef<HTMLDialogElement>(null)
   return (
     <>
-      <button
-        type="button"
-        onClick={() => dialog.current?.showModal()}
-        className="link mt-3 min-h-9 font-semibold"
-      >
-        Sources et limites
+      <button type="button" onClick={() => dialog.current?.showModal()} className="link min-h-9 shrink-0">
+        Sources
       </button>
       <dialog
         ref={dialog}
         aria-labelledby="sources-title"
         onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}
         onKeyDown={(e) => e.key === 'Escape' && dialog.current?.close()}
-        className="sheet m-auto max-h-[85svh] w-[min(42rem,calc(100%-2rem))] overflow-y-auto bg-stage text-ink"
+        className="paper m-auto max-h-[85svh] w-[min(42rem,calc(100%-2rem))] overflow-y-auto"
       >
-        <div className="p-6 sm:p-8">
+        <div className="p-6 text-[0.9375rem] sm:p-8">
           <h2 id="sources-title">Sources et limites</h2>
           <ul className="mt-5">
             {DATA.map((d) => (
@@ -78,8 +74,8 @@ export function Sources() {
               </li>
             ))}
           </ul>
-          <h3 className="mt-6 text-lg font-bold">Ce qui est interprété</h3>
-          <ul className="mt-2 list-disc space-y-1.5 pl-5 ">
+          <h3 className="mt-7">Ce qui est interprété</h3>
+          <ul className="mt-2 list-disc space-y-1.5 pl-5 marker:text-rule">
             <li>
               Le relief est exagéré {RELIEF_EXAGGERATION} fois, sinon il serait invisible à cette échelle.
             </li>
@@ -119,26 +115,36 @@ export function Sources() {
               méridien et jusqu’à 9° des pôles.
             </li>
           </ul>
-          <h3 className="mt-6 text-lg font-bold">Silhouettes</h3>
+          <h3 className="mt-7">Images des organismes</h3>
           <p className="mt-1">
-            Dessins libres du projet PhyloPic, recolorés. Les feuilles de Glossopteris, Gangamopteris et
-            Rufloria et le rameau de Walchia sont des schémas faits pour ce site. Un genre sans image fiable
-            n’en a pas.
+            Elles viennent de Wikimedia Commons et sont toutes sous licence libre. Chaque légende dit s’il
+            s’agit d’un fossile, d’une reconstitution ou d’une vue d’artiste. Les couleurs des reconstitutions
+            sont presque toujours supposées. Les vues d’artiste imaginent aussi le décor et les comportements.
           </p>
-          <ul className="mt-2 text-sm sm:columns-2">
-            {DRAWINGS.map(([genus, c]) => (
-              <li key={genus} className="break-inside-avoid py-0.5">
-                <i>{genus}</i> :{' '}
-                <a href={c.page ?? ''} target="_blank" rel="noreferrer" className="link">
-                  {c.author ?? 'auteur non précisé'}, {licenceName(c.licence ?? '')}
-                </a>
+          <ul className="mt-2 text-sm">
+            {PHOTOGRAPHED.map(([genus, list]) => (
+              <li key={genus} className="py-0.5">
+                <i className="genus text-base">{genus}</i> :{' '}
+                {list.map((p, i) => (
+                  <span key={p.file}>
+                    {i > 0 && ' ; '}
+                    <a href={p.page} target="_blank" rel="noreferrer" className="link">
+                      {p.author}
+                    </a>
+                    , {p.licence}
+                  </span>
+                ))}
               </li>
             ))}
           </ul>
+          <p className="mt-3">
+            Quand un genre n’a pas d’image libre, on montre un proche parent, nommé dans la légende, ou le
+            schéma d’une feuille dessiné pour ce site.
+          </p>
           <button
             type="button"
             onClick={() => dialog.current?.close()}
-            className="mt-6 bg-ink px-5 py-2.5 font-semibold text-stage"
+            className="mt-6 border border-ink px-5 py-2 hover:bg-wash"
           >
             Fermer
           </button>

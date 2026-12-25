@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { ERAS } from '../data/eras'
-import silhouettes from '../data/generated/silhouettes.json'
 import { REGION_TEXTS } from '../data/regions'
 import { TAXA } from '../data/taxa'
 import { TIMESCALE } from '../data/timescale'
@@ -81,12 +80,4 @@ it('keeps plants out of the Cambrian', () => {
   expect(TAXA.cambrian.filter((t) => t.kind === 'plant')).toEqual([])
   const cambrian = ERAS.find((e) => e.id === 'cambrian')
   expect(cambrian?.data.regions.flatMap((r) => r.record.plants)).toEqual([])
-})
-
-it('credits every borrowed silhouette, all under a licence that allows reuse', () => {
-  const genera = Object.values(TAXA).flatMap((l) => l.map((t) => t.genus))
-  for (const [genus, c] of Object.entries(silhouettes)) {
-    expect(genera).toContain(genus)
-    if (c.page) expect(c.licence).toMatch(/creativecommons\.org\/(licenses\/by(-sa)?|publicdomain)\//)
-  }
 })

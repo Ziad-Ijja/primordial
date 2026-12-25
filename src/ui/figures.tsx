@@ -1,28 +1,12 @@
 import type { Region } from '../data/eras'
-import credits from '../data/generated/silhouettes.json'
 import { latitude, million } from './format'
 
-interface Credit {
-  ratio: number
-  kin: string | null
-  author: string | null
-  licence: string | null
-  page: string | null
-}
-export const CREDITS: Record<string, Credit> = credits
+/** Leaves with no free picture, drawn by pipeline/leaves.py from their diagnostic features. */
+export const LEAVES = ['Gangamopteris', 'Rufloria']
 
-export const licenceName = (url: string) => {
-  if (url.includes('/zero/')) return 'CC0'
-  if (url.includes('/mark/')) return 'domaine public'
-  const [, kind, version] = url.match(/licenses\/([\w-]+)\/([\d.]+)/) ?? []
-  return `CC ${kind?.toUpperCase()} ${version}`
-}
-
-/** Silhouette of a genus, or nothing when no free and honest image exists. */
-export function Silhouette({ genus, className }: { genus: string; className?: string }) {
-  if (!CREDITS[genus]) return <span className={className} />
+export function Leaf({ genus, className }: { genus: string; className?: string }) {
   const image = `url(${import.meta.env.BASE_URL}life/${genus.toLowerCase()}.svg)`
-  return <span className={`silhouette ${className}`} style={{ '--image': image } as React.CSSProperties} />
+  return <span className={`leaf ${className}`} style={{ '--image': image } as React.CSSProperties} />
 }
 
 /** 1 unit = 100 km, so that every shape drawn with the same `span` is at the same scale. */
@@ -50,8 +34,8 @@ const WORLD_BOX = '-150 -86 312 172'
 export function TodayMap({ world, region, label }: { world: string; region: Region; label: string }) {
   return (
     <svg viewBox={WORLD_BOX} role="img" aria-label={label} className="w-full">
-      <path d={world} fill="currentColor" fillRule="evenodd" opacity={0.2} />
-      <path d={region.today.path} fill="currentColor" fillRule="evenodd" />
+      <path d={world} className="fill-rule" fillRule="evenodd" />
+      <path d={region.today.path} className="fill-sage" fillRule="evenodd" />
     </svg>
   )
 }
@@ -71,7 +55,7 @@ export function LatitudeChart({ region }: { region: Region }) {
               <li key={from} title={text} className="h-1.5 hover:bg-wash">
                 <span className="sr-only">{text}</span>
                 <span
-                  className="block h-full rounded-r-xs bg-ink"
+                  className="block h-full bg-sage"
                   style={{ width: `${(100 * area) / top}%`, minWidth: area ? 2 : 0 }}
                 />
               </li>
@@ -82,7 +66,7 @@ export function LatitudeChart({ region }: { region: Region }) {
           <span
             key={lat}
             aria-hidden="true"
-            className="absolute right-full mr-2.5 -translate-y-1/2 text-sm whitespace-nowrap text-soft"
+            className="absolute right-full mr-2.5 -translate-y-1/2 text-[0.8125rem] whitespace-nowrap text-soft"
             style={{ top: `${50 - lat / 1.8}%` }}
           >
             {lat === 0 ? 'Équateur' : lat > 0 ? 'Pôle Nord' : 'Pôle Sud'}

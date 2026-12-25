@@ -119,7 +119,7 @@ function Atmosphere() {
 
 /** Space taken by the interface on wide screens, in pixels; same values as in index.css. */
 const SHEET = 432
-const TIMELINE = 76
+const TIMELINE = 62
 
 const FOV = 38
 
